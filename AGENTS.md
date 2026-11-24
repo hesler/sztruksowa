@@ -1,57 +1,61 @@
 # AGENTS.md
 
-Sztruksowa: aplikacja Rails (modularny monolit) budowana wg DDD + CQRS + SOLID. Ten plik jest instrukcją dla każdego agenta AI pracującego w repo. Trzymaj go krótkim; szczegóły są w `docs/`.
+Sztruksowa is a Rails application (modular monolith) built with DDD + CQRS + SOLID. This file is the instruction set for every AI agent working in this repo. Keep it short; details live in `docs/`.
+
+## Language
+
+Everything in this repository is written in English: code, comments, docs, specs, skills, agent definitions, commit messages, PR titles and descriptions. The user chats with agents in Polish, but nothing Polish goes into the repo.
 
 ## Stack
 
-Ruby 3.4 / Rails 8.1, PostgreSQL, Hotwire (Turbo + Stimulus), importmap, Propshaft, Tailwind CSS v4, ViewComponent, ActiveStorage (dysk lokalny), RSpec + FactoryBot, Playwright (E2E), Packwerk. Aplikacja działa tylko lokalnie.
+Ruby 3.4 / Rails 8.1, PostgreSQL, Hotwire (Turbo + Stimulus), importmap, Propshaft, Tailwind CSS v4, ViewComponent, ActiveStorage (local disk), RSpec + FactoryBot, Playwright (E2E), Packwerk. The app runs locally only.
 
-## Środowisko
+## Environment
 
-- Przed pracą: `rvm use` i `nvm use` (domyślne wersje w shellu są inne).
-- Używaj `bin/rails`, `bin/rspec`, `bin/rubocop` (alias `rails` nie działa w skryptach).
-- Serwer: `bin/dev`. Baza: PostgreSQL 17 z brew na porcie 5432.
+- Before working: `rvm use` and `nvm use` (the shell defaults are different versions).
+- Use `bin/rails`, `bin/rspec`, `bin/rubocop` (the `rails` alias does not work in scripts).
+- Server: `bin/dev`. Database: PostgreSQL 17 from Homebrew on port 5432.
 
-## Komendy
+## Commands
 
-| Co | Komenda |
+| What | Command |
 |---|---|
-| Wszystkie sprawdzenia (jak CI) | `bin/ci` |
-| Testy | `bin/rspec` / `bin/rspec spec/ścieżka_spec.rb:LINIA` |
-| Styl | `bin/rubocop -a` |
-| Granice kontekstów | `bin/packwerk check` |
-| Bezpieczeństwo | `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit` |
+| All checks (same as CI) | `bin/ci` |
+| Tests | `bin/rspec` / `bin/rspec spec/path_spec.rb:LINE` |
+| Style | `bin/rubocop -a` |
+| Context boundaries | `bin/packwerk check` |
+| Security | `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit` |
 
-Zadanie jest skończone dopiero, gdy `bin/ci` przechodzi.
+A task is done only when `bin/ci` passes.
 
-## Architektura (skrót; pełna wersja: `docs/architecture/README.md`)
+## Architecture (summary; full version: `docs/architecture/README.md`)
 
-- Kod domenowy żyje w `app/contexts/<kontekst>/`, wspólne rzeczy w `app/shared/`.
-- Warstwy w kontekście: `domain/` (reguły, bez ActiveRecord), `application/commands|queries/`, `infrastructure/` (modele AR, repozytoria), `ui/` (kontrolery, widoki ERB, komponenty).
-- Zależności: `ui` → `application` → `domain`; `infrastructure` implementuje porty z `domain`/`application`. `domain` nie zna Rails ani AR.
-- Komenda zmienia stan i nic nie zwraca poza wynikiem; zapytanie czyta i nie ma efektów ubocznych.
-- Konteksty komunikują się przez publiczne API (`app/contexts/<k>/public/`) lub eventy domenowe, nigdy przez cudze modele AR. Pilnuje tego Packwerk.
-- Kontroler jest cienki: parsuje parametry, woła komendę lub zapytanie, wybiera odpowiedź (Turbo Stream lub HTML).
-- Decyzje architektoniczne: `docs/adr/`. Zmieniasz zasadę, piszesz nowy ADR.
+- Domain code lives in `app/contexts/<context>/`, shared code in `app/shared/`.
+- Layers inside a context: `domain/` (rules, no ActiveRecord), `application/commands|queries/`, `infrastructure/` (AR models, repositories), `ui/` (controllers, ERB views, components).
+- Dependencies: `ui` → `application` → `domain`; `infrastructure` implements ports defined in `domain`/`application`. `domain` knows nothing about Rails or AR.
+- A command changes state and returns only a result; a query reads and has no side effects.
+- Contexts talk to each other through their public API (`app/contexts/<context>/public/`) or domain events, never through another context's AR models. Packwerk enforces this.
+- Controllers are thin: parse params, call a command or query, choose the response (Turbo Stream or HTML).
+- Architectural decisions live in `docs/adr/`. To change a rule, write a new ADR.
 
 ## UI
 
-Tailwind + ViewComponent + Turbo, Stimulus tylko do drobnych zachowań. Zasady i tokeny: `docs/ui-guide.md`. Nie dopisuj ad hoc kolorów ani rozmiarów, korzystaj z tokenów z `@theme`.
+Tailwind + ViewComponent + Turbo; Stimulus only for small client-side behaviors. Rules and tokens: `docs/ui-guide.md`. Do not add ad hoc colors or sizes; use the tokens from `@theme`.
 
-## Testy
+## Testing
 
-TDD: najpierw failujący test, potem kod. Zasady: `docs/testing.md`. Testy E2E (Playwright) tylko dla krytycznych ścieżek użytkownika, w `e2e/`.
+TDD: failing test first, then code. Rules: `docs/testing.md`. E2E tests (Playwright) only for critical user paths, in `e2e/`.
 
 ## Workflow
 
-- Zachowanie systemu opisuje OpenSpec (`openspec/`). Nie implementuj funkcji bez zmiany/specu; spec jest źródłem prawdy, a `tasks.md` listą kroków.
-- Praca na gałęzi, nigdy bezpośrednio na `main`. Mały, skupiony PR. Opis PR i commity po polsku lub angielsku, ale spójnie w jednym PR.
-- Merge tylko po zielonym CI i dopiero na wyraźne polecenie użytkownika.
-- Nie commituj sekretów (`config/master.key`, `.env`).
+- System behavior is described by OpenSpec (`openspec/`). Do not implement a feature without a change/spec; the spec is the source of truth and `tasks.md` is the list of steps.
+- Work on a branch, never directly on `main`. Small, focused PRs.
+- Merge only after green CI and only on an explicit instruction from the user.
+- Never commit secrets (`config/master.key`, `.env`).
 
-## Czego nie robić
+## Do not
 
-- Nie omijaj Packwerka (`# packwerk:ignore`, `todo`) bez zgody użytkownika.
-- Nie wyłączaj reguł RuboCop/Brakeman, żeby przepchnąć kod.
-- Nie dodawaj gemów bez uzasadnienia w PR.
-- Nie wołaj `ActiveRecord` z warstwy `domain/` ani z widoków.
+- Bypass Packwerk (`# packwerk:ignore`, `todo`) without the user's approval.
+- Disable RuboCop/Brakeman rules to get code through.
+- Add gems without a justification in the PR.
+- Call `ActiveRecord` from `domain/` or from views.

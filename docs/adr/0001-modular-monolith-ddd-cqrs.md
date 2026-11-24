@@ -1,21 +1,21 @@
-# ADR 0001: Modularny monolit z DDD i CQRS
+# ADR 0001: Modular monolith with DDD and CQRS
 
-Status: przyjęty
+Status: accepted
 
-## Kontekst
+## Context
 
-Aplikacja ma być prosta, ale chcemy ćwiczyć DDD, CQRS i SOLID oraz mieć strukturę, którą agenci AI mogą bezpiecznie rozszerzać.
+The application should stay simple, but we want to practice DDD, CQRS and SOLID and to have a structure that AI agents can extend safely.
 
-## Decyzja
+## Decision
 
-- Jeden deployowalny monolit podzielony na konteksty w `app/contexts/`.
-- Warstwy: `domain`, `application` (komendy i zapytania), `infrastructure`, `ui`.
-- CQRS "lite": rozdzielone ścieżki kodu, ta sama baza.
-- Granice wymusza Packwerk w CI.
-- Bez frameworków typu Rails Event Store czy dry-rb na starcie. Prosty command bus i event bus w `app/shared/`.
+- One deployable monolith split into contexts under `app/contexts/`.
+- Layers: `domain`, `application` (commands and queries), `infrastructure`, `ui`.
+- "Lite" CQRS: separate code paths, same database.
+- Boundaries are enforced by Packwerk in CI.
+- No frameworks such as Rails Event Store or dry-rb at the start. A simple command bus and event bus in `app/shared/`.
 
-## Konsekwencje
+## Consequences
 
-- Więcej plików i klas niż w "Rails way"; w zamian wyraźne granice i testowalność.
-- Modele ActiveRecord są szczegółem infrastruktury, nie modelem domeny.
-- Gdy reguły okażą się zbyt ciężkie dla prostych CRUD-ów, zapisujemy wyjątek w nowym ADR zamiast cicho łamać zasadę.
+- More files and classes than the "Rails way"; in return, clear boundaries and testability.
+- ActiveRecord models are an infrastructure detail, not the domain model.
+- If the rules turn out too heavy for plain CRUD, we record the exception in a new ADR instead of quietly breaking the rule.

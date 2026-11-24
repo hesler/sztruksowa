@@ -1,59 +1,59 @@
-# Architektura
+# Architecture
 
-Modularny monolit w Rails. Każdy **kontekst** (bounded context) to samodzielny fragment domeny z własnym językiem i modelem. Uzasadnienia decyzji są w [`docs/adr/`](../adr/).
+A modular monolith in Rails. Each **context** (bounded context) is a self-contained slice of the domain with its own language and model. Rationale for decisions lives in [`docs/adr/`](../adr/).
 
-## Układ katalogów
+## Directory layout
 
 ```
 app/
-  contexts/                 # korzeń autoloadu: Orders::Domain::Order == app/contexts/orders/domain/order.rb
-    <kontekst>/
-      package.yml           # Packwerk: zależności i publiczne API
-      public/               # jedyne rzeczy dostępne dla innych kontekstów
-      domain/               # agregaty, value objects, eventy, serwisy domenowe, porty (interfejsy)
+  contexts/                 # autoload root: Orders::Domain::Order == app/contexts/orders/domain/order.rb
+    <context>/
+      package.yml           # Packwerk: dependencies and public API
+      public/               # the only things other contexts may use
+      domain/               # aggregates, value objects, events, domain services, ports (interfaces)
       application/
-        commands/           # Command (dane) + Handler (logika use-case'u)
-        queries/            # Query + read-model (struct/hash), tylko odczyt
-      infrastructure/       # modele ActiveRecord, repozytoria, adaptery ActiveStorage
-      ui/                   # kontrolery, widoki ERB, ViewComponent, kontrolery Stimulus
-  shared/                   # command bus, event bus, bazowe klasy, typy wspólne
+        commands/           # Command (data) + Handler (use-case logic)
+        queries/            # Query + read model (struct/hash), read-only
+      infrastructure/       # ActiveRecord models, repositories, ActiveStorage adapters
+      ui/                   # controllers, ERB views, ViewComponents, Stimulus controllers
+  shared/                   # command bus, event bus, base classes, shared types
 ```
 
-`ui/` i widoki nadal muszą pasować do konwencji Rails (ścieżki widoków, routing). Szczegóły tego, jak to zrobić w pierwszej funkcji, powstaną w ADR po walking skeletonie.
+`ui/` and views still have to fit Rails conventions (view paths, routing). How exactly is decided in an ADR after the first walking skeleton.
 
-## Zasady zależności
+## Dependency rules
 
 ```
 ui  ──►  application  ──►  domain  ◄──  infrastructure
 ```
 
-- `domain` nie zależy od niczego poza Rubym (żadnego Rails, AR, ActiveSupport poza podstawami).
-- `application` orkiestruje: ładuje agregat przez port, wywołuje logikę domenową, zapisuje, publikuje eventy.
-- `infrastructure` implementuje porty (np. `OrderRepository`) na ActiveRecord.
-- `ui` woła tylko `application` (komendy i zapytania).
+- `domain` depends on nothing but plain Ruby (no Rails, no AR, no ActiveSupport beyond the basics).
+- `application` orchestrates: loads an aggregate through a port, calls domain logic, saves, publishes events.
+- `infrastructure` implements ports (e.g. `OrderRepository`) on top of ActiveRecord.
+- `ui` calls only `application` (commands and queries).
 
 ## CQRS
 
-- **Komenda**: niezmienny obiekt z intencją (`PlaceOrder.new(...)`) + handler. Zwraca prosty wynik (sukces lub błędy walidacji). Zmienia stan przez repozytorium.
-- **Zapytanie**: obiekt z parametrami + klasa wykonująca. Czyta bezpośrednio z bazy (SQL lub AR w `infrastructure`) do read-modeli. Nie używa agregatów.
-- Ta sama baza dla odczytu i zapisu. Rozdzielamy modele i ścieżki kodu, nie infrastrukturę.
+- **Command**: an immutable object carrying intent (`PlaceOrder.new(...)`) plus a handler. Returns a simple result (success or validation errors). Changes state through a repository.
+- **Query**: an object with parameters plus an executing class. Reads directly from the database (SQL or AR in `infrastructure`) into read models. Does not use aggregates.
+- One database for reads and writes. We separate models and code paths, not infrastructure.
 
-## Komunikacja między kontekstami
+## Communication between contexts
 
-1. Synchronicznie: przez klasę z `public/` (Packwerk wymusza granice).
-2. Asynchronicznie: eventy domenowe publikowane przez event bus (`ActiveSupport::Notifications`), obsługa w handlerach innych kontekstów.
+1. Synchronous: through a class in `public/` (Packwerk enforces the boundaries).
+2. Asynchronous: domain events published on the event bus (`ActiveSupport::Notifications`), handled by handlers in other contexts.
 
 ## Hotwire
 
-Kontroler zwraca HTML albo Turbo Stream. Aktualizacje wielu klientów przez broadcasty Turbo wywołujemy z warstwy `application` lub `ui` (handler eventu), nie z modeli AR.
+Controllers return HTML or a Turbo Stream. Turbo broadcasts that update multiple clients are triggered from the `application` or `ui` layer (an event handler), not from AR models.
 
-## SOLID w praktyce
+## SOLID in practice
 
-- **S**: jeden handler = jeden use-case; jeden komponent = jedna odpowiedzialność.
-- **O/L**: nowe zachowanie przez nowy handler lub implementację portu, bez edycji istniejących.
-- **I**: małe porty (interfejsy) per potrzeba.
-- **D**: `application` zależy od portów, nie od AR. Implementacje wstrzykujemy.
+- **S**: one handler = one use case; one component = one responsibility.
+- **O/L**: new behavior comes from a new handler or a new port implementation, not from editing existing code.
+- **I**: small ports (interfaces), one per need.
+- **D**: `application` depends on ports, not on AR. Implementations are injected.
 
-## Wymuszanie
+## Enforcement
 
-`bin/packwerk check` w CI. Reguły architektury, które da się sprawdzić automatycznie, trafiają do Packwerka lub specu; reszta do review (agent `review-architecture`).
+`bin/packwerk check` runs in CI. Architecture rules that can be checked automatically go into Packwerk or specs; the rest is covered by review (the `review-architecture` agent).

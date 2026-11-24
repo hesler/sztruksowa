@@ -1,15 +1,15 @@
-# ADR 0003: Strategia testów
+# ADR 0003: Testing strategy
 
-Status: przyjęty
+Status: accepted
 
-## Decyzja
+## Decision
 
-- RSpec + FactoryBot. TDD: failujący test przed kodem.
-- Piramida: dużo szybkich testów jednostkowych `domain` (bez bazy), testy handlerów i zapytań z bazą, kilka testów request/komponentów, mało testów E2E.
-- E2E w Playwright (Node 22) w katalogu `e2e/`, tylko dla krytycznych ścieżek. Uruchamiane osobno od `bin/ci` do czasu, aż będą stabilne.
-- Capybara i testy systemowe Rails nie są używane.
+- RSpec + FactoryBot. TDD: a failing test before the code.
+- Pyramid: many fast unit tests of `domain` (no database), handler and query tests with the database, a few request/component tests, very few E2E tests.
+- E2E in Playwright (Node 22) in the `e2e/` directory, only for critical paths. Run separately from `bin/ci` until they are stable.
+- Capybara and Rails system tests are not used.
 
-## Konsekwencje
+## Consequences
 
-- `domain` da się testować bez Rails, więc testy są szybkie.
-- Zasady szczegółowe w `docs/testing.md`.
+- `domain` can be tested without Rails, so the tests are fast.
+- Detailed rules in `docs/testing.md`.

@@ -1,29 +1,29 @@
 # UI guide
 
-## Zasady
+## Rules
 
-1. **Tokeny zamiast wartości ad hoc.** Kolory, odstępy, fonty i promienie definiujemy w `@theme` w `app/assets/tailwind/application.css`. Nie używamy wartości arbitralnych (`text-[13px]`, `bg-[#abc]`) bez uzasadnienia.
-2. **Komponent, gdy element się powtarza** lub ma logikę (warianty, stany). Komponenty w `app/contexts/<k>/ui/components/` (specyficzne dla kontekstu) lub `app/shared/ui/components/` (wspólne).
-3. **Turbo przed JS.** Najpierw Turbo Drive/Frames/Streams. Stimulus tylko dla zachowań czysto klienckich (toggle, focus, auto-submit).
-4. **Semantyczny HTML i dostępność.** Prawdziwe `button`/`a`/`label`, widoczny focus, kontrast, nawigacja klawiaturą.
-5. **Mobile first.** Warianty `sm:`/`md:` dodają, nie naprawiają.
+1. **Tokens instead of ad hoc values.** Colors, spacing, fonts and radii are defined in `@theme` in `app/assets/tailwind/application.css`. No arbitrary values (`text-[13px]`, `bg-[#abc]`) without a justification.
+2. **A component when an element repeats** or has logic (variants, states). Components live in `app/contexts/<context>/ui/components/` (context-specific) or `app/shared/ui/components/` (shared).
+3. **Turbo before JS.** Turbo Drive/Frames/Streams first. Stimulus only for purely client-side behavior (toggle, focus, auto-submit).
+4. **Semantic HTML and accessibility.** Real `button`/`a`/`label`, visible focus, contrast, keyboard navigation.
+5. **Mobile first.** `sm:`/`md:` variants add to the base, they do not fix it.
 
 ## Turbo
 
-- Każda część strony aktualizowana niezależnie ma `turbo_frame_tag` z przewidywalnym id (`dom_id`).
-- Odpowiedzi na formularze: sukces → Turbo Stream lub redirect, błąd → `422` z ponownie wyrenderowanym formularzem.
-- Broadcasty tylko dla danych współdzielonych między klientami.
+- Every part of the page that updates independently has a `turbo_frame_tag` with a predictable id (`dom_id`).
+- Form responses: success → Turbo Stream or redirect; failure → `422` with the form re-rendered.
+- Broadcasts only for data shared between clients.
 
 ## Stimulus
 
-Jeden kontroler = jedna odpowiedzialność, nazwy w `kebab-case`, bez logiki biznesowej. Kontrolery kontekstu w `app/contexts/<k>/ui/javascript/`, o ile ścieżka jest dodana do importmapy (decyzja przy pierwszej funkcji).
+One controller = one responsibility, `kebab-case` names, no business logic. Context controllers live in `app/contexts/<context>/ui/javascript/`, provided that path is added to the importmap (decided with the first feature).
 
-## Testy UI
+## UI tests
 
-- Komponenty: spec ViewComponent (`render_inline`).
-- Interakcje Turbo: spec request sprawdzający odpowiedź (HTML/Turbo Stream).
-- Krytyczne ścieżki: Playwright (`docs/testing.md`).
+- Components: ViewComponent specs (`render_inline`).
+- Turbo interactions: request specs asserting the response (HTML/Turbo Stream).
+- Critical paths: Playwright (`docs/testing.md`).
 
-## Do uzupełnienia po pierwszej funkcji
+## To be filled in after the first feature
 
-Paleta, typografia, layout i biblioteka bazowych komponentów (przycisk, pole formularza, karta, alert).
+Palette, typography, layout and the base component library (button, form field, card, alert).

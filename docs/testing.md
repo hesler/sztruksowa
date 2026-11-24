@@ -1,29 +1,29 @@
-# Testowanie
+# Testing
 
-## Rodzaje testów
+## Kinds of tests
 
-| Co | Gdzie | Uwagi |
+| What | Where | Notes |
 |---|---|---|
-| Domena | `spec/contexts/<k>/domain/` | Bez bazy i Rails (`require "spec_helper"`), najszybsze |
-| Handlery i zapytania | `spec/contexts/<k>/application/` | Z bazą, przez repozytoria |
-| Komponenty | `spec/components/` lub `spec/contexts/<k>/ui/` | `render_inline` |
-| Request | `spec/requests/` | Kontroler + Turbo/HTML, bez przeglądarki |
-| E2E | `e2e/` | Playwright, tylko krytyczne ścieżki |
+| Domain | `spec/contexts/<context>/domain/` | No database, no Rails (`require "spec_helper"`), fastest |
+| Handlers and queries | `spec/contexts/<context>/application/` | With the database, through repositories |
+| Components | `spec/components/` or `spec/contexts/<context>/ui/` | `render_inline` |
+| Request | `spec/requests/` | Controller + Turbo/HTML, no browser |
+| E2E | `e2e/` | Playwright, critical paths only |
 
-Struktura `spec/` odzwierciedla `app/`.
+The `spec/` structure mirrors `app/`.
 
-## Zasady
+## Rules
 
-- TDD: czerwony test, minimalny kod, refaktor.
-- Test opisuje zachowanie ("when the order is empty it rejects"), nie implementację.
-- Mockujemy porty (granice), nie klasy domenowe.
-- Fabryki FactoryBot małe i minimalne; dane specyficzne dla przypadku w teście.
-- Test nie zależy od kolejności ani od globalnego stanu.
-- Brak `sleep`; w E2E czekamy na stan UI (auto-waiting Playwrighta).
+- TDD: red test, minimal code, refactor.
+- A test describes behavior ("when the order is empty it rejects"), not implementation.
+- Mock ports (boundaries), not domain classes.
+- Keep FactoryBot factories small and minimal; case-specific data belongs in the test.
+- A test does not depend on order or on global state.
+- No `sleep`; in E2E wait for UI state (Playwright auto-waiting).
 
 ## E2E (Playwright)
 
-- Node 22 (`nvm use`), konfiguracja w `e2e/`.
-- Dane przez `bin/rails runner` lub endpoint dostępny tylko w `test`, nie przez UI.
-- Serwer testowy na `RAILS_ENV=test` i osobnym porcie.
-- Do ustalenia w trakcie wdrażania agenta `e2e-writer`.
+- Node 22 (`nvm use`), configuration in `e2e/`.
+- Set up data with `bin/rails runner` or an endpoint available only in `test`, not through the UI.
+- Test server on `RAILS_ENV=test` and a separate port.
+- To be finalized while building the `e2e-writer` agent.

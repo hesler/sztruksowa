@@ -1,19 +1,19 @@
-# ADR 0002: UI z Tailwind, ViewComponent i Hotwire
+# ADR 0002: UI with Tailwind, ViewComponent and Hotwire
 
-Status: przyjęty
+Status: accepted
 
-## Kontekst
+## Context
 
-Widoki są w ERB, interakcje przez Turbo i Stimulus, bez Node w runtime. Agenci muszą pisać spójny interfejs.
+Views are ERB, interactions go through Turbo and Stimulus, and there is no Node at runtime. Agents need to produce a consistent interface.
 
-## Decyzja
+## Decision
 
-- Tailwind CSS v4 przez `tailwindcss-rails` (samodzielne binarium). Tokeny (kolory, odstępy, typografia) w jednym bloku `@theme`.
-- ViewComponent dla powtarzalnych elementów UI. Zwykłe partiale tam, gdzie komponent byłby przerostem.
-- Turbo Frames/Streams jako domyślny mechanizm interakcji. Stimulus tylko do drobnych zachowań po stronie klienta.
-- Zasady szczegółowe w `docs/ui-guide.md`.
+- Tailwind CSS v4 via `tailwindcss-rails` (standalone binary). Tokens (colors, spacing, typography) live in a single `@theme` block.
+- ViewComponent for repeated UI elements. Plain partials where a component would be overkill.
+- Turbo Frames/Streams are the default interaction mechanism. Stimulus only for small client-side behaviors.
+- Detailed rules in `docs/ui-guide.md`.
 
-## Konsekwencje
+## Consequences
 
-- Klasy utility w szablonach; spójność zapewniają komponenty i tokeny, nie arkusze CSS per strona.
-- Node jest potrzebny tylko dla Playwrighta (E2E).
+- Utility classes in templates; consistency comes from components and tokens, not per-page stylesheets.
+- Node is needed only for Playwright (E2E).
