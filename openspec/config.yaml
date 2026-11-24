@@ -1,0 +1,34 @@
+schema: spec-driven
+
+context: |
+  Project: Sztruksowa, a Rails 8.1 application (modular monolith) built with DDD + CQRS + SOLID.
+  Stack: PostgreSQL, Hotwire (Turbo + Stimulus), ERB views, Tailwind, ViewComponent, ActiveStorage (local disk), RSpec, Playwright (E2E).
+  Read AGENTS.md, docs/architecture/README.md and docs/adr/ before proposing anything.
+  Language: English. All artifacts must be written in English.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Specs describe externally observable behavior in domain language, not implementation details.
+
+rules:
+  proposal:
+    - State which bounded context(s) the change touches
+    - Always state what is out of scope
+    - Keep proposals under 500 words
+  specs:
+    - Every requirement needs at least one scenario in Given/When/Then form
+    - Use the ubiquitous language of the bounded context
+  design:
+    - Map the change onto the layers (domain, application, infrastructure, ui) and name the commands, queries and events involved
+    - Reference an existing ADR when a decision follows one, and propose a new ADR when it breaks or extends one
+  tasks:
+    - Order tasks so each one can be delivered test-first and leaves bin/ci green
+    - Keep tasks small enough for a single focused PR slice
+    - Include an explicit task for E2E coverage only when a critical user path changes
+
+operations:
+  apply:
+    guidance:
+      - Implement with TDD and follow AGENTS.md; finish only when bin/ci passes
+      - Never merge; open or update the PR and report
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing
