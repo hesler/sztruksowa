@@ -1,0 +1,61 @@
+# AGENTS.md
+
+Sztruksowa is a Rails application (modular monolith) built with DDD + CQRS + SOLID. This file is the instruction set for every AI agent working in this repo. Keep it short; details live in `docs/`.
+
+## Language
+
+Everything in this repository is written in English: code, comments, docs, specs, skills, agent definitions, commit messages, PR titles and descriptions. The user chats with agents in Polish, but nothing Polish goes into the repo.
+
+## Stack
+
+Ruby 3.4 / Rails 8.1, PostgreSQL, Hotwire (Turbo + Stimulus), importmap, Propshaft, Tailwind CSS v4, ViewComponent, ActiveStorage (local disk), RSpec + FactoryBot, Playwright (E2E), Packwerk. The app runs locally only.
+
+## Environment
+
+- Before working: `rvm use` and `nvm use` (the shell defaults are different versions).
+- Use `bin/rails`, `bin/rspec`, `bin/rubocop` (the `rails` alias does not work in scripts).
+- Server: `bin/dev`. Database: PostgreSQL 17 from Homebrew on port 5432.
+
+## Commands
+
+| What | Command |
+|---|---|
+| All checks (same as CI) | `bin/ci` |
+| Tests | `bin/rspec` / `bin/rspec spec/path_spec.rb:LINE` |
+| Style | `bin/rubocop -a` |
+| Context boundaries | `bin/packwerk check` |
+| Security | `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit` |
+
+A task is done only when `bin/ci` passes.
+
+## Architecture (summary; full version: `docs/architecture/README.md`)
+
+- Domain code lives in `app/contexts/<context>/`, shared code in `app/shared/`.
+- Layers inside a context: `domain/` (rules, no ActiveRecord), `application/commands|queries/`, `infrastructure/` (AR models, repositories), `ui/` (controllers, ERB views, components).
+- Dependencies: `ui` → `application` → `domain`; `infrastructure` implements ports defined in `domain`/`application`. `domain` knows nothing about Rails or AR.
+- A command changes state and returns only a result; a query reads and has no side effects.
+- Contexts talk to each other through their public API (`app/contexts/<context>/public/`) or domain events, never through another context's AR models. Packwerk enforces this.
+- Controllers are thin: parse params, call a command or query, choose the response (Turbo Stream or HTML).
+- Architectural decisions live in `docs/adr/`. To change a rule, write a new ADR.
+
+## UI
+
+Tailwind + ViewComponent + Turbo; Stimulus only for small client-side behaviors. Rules and tokens: `docs/ui-guide.md`. Do not add ad hoc colors or sizes; use the tokens from `@theme`.
+
+## Testing
+
+TDD: failing test first, then code. Rules: `docs/testing.md`. E2E tests (Playwright) only for critical user paths, in `e2e/`.
+
+## Workflow
+
+- System behavior is described by OpenSpec (`openspec/`). Do not implement a feature without a change/spec; the spec is the source of truth and `tasks.md` is the list of steps.
+- Work on a branch, never directly on `main`. Small, focused PRs.
+- Merge only after green CI and only on an explicit instruction from the user.
+- Never commit secrets (`config/master.key`, `.env`).
+
+## Do not
+
+- Bypass Packwerk (`# packwerk:ignore`, `todo`) without the user's approval.
+- Disable RuboCop/Brakeman rules to get code through.
+- Add gems without a justification in the PR.
+- Call `ActiveRecord` from `domain/` or from views.

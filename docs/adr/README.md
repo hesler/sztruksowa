@@ -1,0 +1,7 @@
+# Architecture Decision Records
+
+One decision = one file `NNNN-short-title.md` with status, context, decision and consequences. Changing a rule means a new ADR that supersedes the old one (the old one gets the status "superseded by NNNN").
+
+- [0001 Modular monolith with DDD and CQRS](0001-modular-monolith-ddd-cqrs.md)
+- [0002 UI with Tailwind, ViewComponent and Hotwire](0002-ui-tailwind-viewcomponent-hotwire.md)
+- [0003 Testing strategy](0003-testing-strategy.md)
