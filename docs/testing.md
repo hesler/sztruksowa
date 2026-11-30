@@ -23,7 +23,9 @@ The `spec/` structure mirrors `app/`.
 
 ## E2E (Playwright)
 
-- Node 22 (`nvm use`), configuration in `e2e/`.
+- Lives in `e2e/` (its own `package.json`; Node 22 via `nvm use`). Not part of `bin/ci` yet.
+- First-time setup: `cd e2e && npm install && npm run install:browsers` (downloads Chromium).
+- Run: `RAILS_ENV=test bin/rails db:prepare` once, then `cd e2e && npm test`. Playwright starts the Rails test server on port 3101 itself (see `e2e/playwright.config.ts`).
 - Set up data with `bin/rails runner` or an endpoint available only in `test`, not through the UI.
-- Test server on `RAILS_ENV=test` and a separate port.
-- To be finalized while building the `e2e-writer` agent.
+- Prefer role/label locators; no `sleep`, rely on auto-waiting and web-first assertions.
+- The `e2e-writer` agent writes tests here; `e2e/tests/health.spec.ts` is the smoke test.
