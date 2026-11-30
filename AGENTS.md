@@ -52,6 +52,20 @@ Project-scoped plugins are declared in `.claude/settings.json`: `superpowers` (b
 
 Default flow for a feature: `openspec-propose` (spec, design, tasks) → per task: `writing-plans` + `test-driven-development` → `verification-before-completion` → review agents → PR.
 
+## Agents
+
+Defined in `.claude/agents/`. `/deliver <change>` (`.claude/commands/deliver.md`) orchestrates them.
+
+| Agent | Role | Edits code |
+|---|---|---|
+| `implementer` | Implements OpenSpec tasks and fix lists, test-first | yes |
+| `review-consistency`, `review-security`, `review-architecture`, `review-performance` | Read-only review of the diff, run in parallel | no |
+| `e2e-writer` | Playwright tests in `e2e/` for critical paths | only `e2e/` |
+| `pr-babysitter` | Reads CI, conflicts and comments via `gh`, judges merge readiness, produces a fix list | no |
+| `local-tester` | Runs the app locally and checks scenarios with `curl` and logs | no |
+
+Subagents cannot spawn subagents, so orchestration stays in the main session.
+
 ## Workflow
 
 - System behavior is described by OpenSpec (`openspec/`). Do not implement a feature without a change/spec; the spec is the source of truth and `tasks.md` is the list of steps.
