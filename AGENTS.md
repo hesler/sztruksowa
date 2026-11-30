@@ -46,6 +46,12 @@ Tailwind + ViewComponent + Turbo; Stimulus only for small client-side behaviors.
 
 TDD: failing test first, then code. Rules: `docs/testing.md`. E2E tests (Playwright) only for critical user paths, in `e2e/`.
 
+## Skills
+
+Project-scoped plugins are declared in `.claude/settings.json`: `superpowers` (brainstorming, writing-plans, test-driven-development, systematic-debugging, verification-before-completion, requesting/receiving-code-review, subagent-driven-development) and `mattpocock-skills` (tdd, domain-modeling, grilling, handoff, ...). OpenSpec skills (`openspec-propose`, `openspec-apply-change`, `openspec-archive-change`, `openspec-explore`) live in `.agents/skills/` and `.claude/skills/`.
+
+Default flow for a feature: `openspec-propose` (spec, design, tasks) → per task: `writing-plans` + `test-driven-development` → `verification-before-completion` → review agents → PR.
+
 ## Workflow
 
 - System behavior is described by OpenSpec (`openspec/`). Do not implement a feature without a change/spec; the spec is the source of truth and `tasks.md` is the list of steps.
