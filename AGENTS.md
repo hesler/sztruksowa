@@ -44,7 +44,7 @@ Tailwind + ViewComponent + Turbo; Stimulus only for small client-side behaviors.
 
 ## Testing
 
-TDD: failing test first, then code. Rules: `docs/testing.md`. E2E tests (Playwright) only for critical user paths, in `e2e/`.
+TDD: failing test first, then code. Rules: `docs/testing.md`. E2E tests (Playwright) only for critical user paths, in `e2e/` (setup and commands in `docs/testing.md`).
 
 ## Skills
 
