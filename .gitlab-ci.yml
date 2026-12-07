@@ -23,6 +23,9 @@ ci:
         - Gemfile.lock
     paths:
       - vendor/bundle
+  before_script:
+    # bin/ci loads Bundler on boot, so gems must be installed before it starts.
+    - bundle install
   script:
     # Single source of truth: the same steps run locally via bin/ci (see config/ci.rb)
     - bin/ci
