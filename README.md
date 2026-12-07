@@ -2,7 +2,7 @@
 
 A Rails application built as a modular monolith with DDD, CQRS and SOLID, developed together with AI agents from written specifications. It runs locally only.
 
-**Status:** early stage. The first feature, a small `notes` pilot that exercises every layer once, is in place: notes with an optional image can be created, edited and deleted, and open lists update live. Its [specification](openspec/changes/add-notes-with-image/) also plans end-to-end tests, which are still to come.
+**Status:** early stage. The first feature, a small `notes` pilot that exercises every layer once, is in place: notes with an optional image can be created, edited and deleted, and open lists update live. Its specification, kept in [`openspec/`](openspec/), also plans end-to-end tests, which are still to come.
 
 ## Stack
 

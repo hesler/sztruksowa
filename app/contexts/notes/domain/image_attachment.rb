@@ -6,22 +6,24 @@ module Notes
     # For repositories only: rebuilds a stored image without validating it again,
     # so that tightening the limits does not make old notes unloadable.
     def self.restore(filename:, content_type:, byte_size:)
-      new(filename: filename, content_type: content_type, byte_size: byte_size, validate: false)
+      # Data's own initializer sets and freezes the members, skipping the checks below.
+      allocate.tap do |image|
+        Data.instance_method(:initialize)
+          .bind_call(image, filename: filename, content_type: content_type, byte_size: byte_size)
+      end
     end
 
-    def initialize(filename:, content_type:, byte_size:, validate: true)
-      if validate
-        errors = []
-        unless self.class::CONTENT_TYPES.include?(content_type)
-          errors << "must be a #{self.class::TYPES_LABEL} image"
-        end
-        if byte_size > self.class::MAX_BYTE_SIZE
-          errors << "is too large (maximum is #{self.class::MAX_SIZE_LABEL})"
-        end
-        raise InvalidNote.new(errors: { image: errors }) if errors.any?
+    def initialize(filename:, content_type:, byte_size:)
+      errors = []
+      unless self.class::CONTENT_TYPES.include?(content_type)
+        errors << "must be a #{self.class::TYPES_LABEL} image"
       end
+      if byte_size > self.class::MAX_BYTE_SIZE
+        errors << "is too large (maximum is #{self.class::MAX_SIZE_LABEL})"
+      end
+      raise InvalidNote.new(errors: { image: errors }) if errors.any?
 
-      super(filename: filename, content_type: content_type, byte_size: byte_size)
+      super
     end
   end
 

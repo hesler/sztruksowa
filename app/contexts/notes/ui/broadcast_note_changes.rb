@@ -1,6 +1,6 @@
 module Notes
-  # Shows changes to notes in every open list. Subscribed to the note events in
-  # the composition root.
+  # Shows changes to notes in every open list. Notes::Registration subscribes it
+  # to the note events; the composition root calls that unit.
   class BroadcastNoteChanges
     STREAM = "notes"
 

@@ -61,7 +61,10 @@ RSpec.describe LayerRules do
       end
     end
 
-    %w[Turbo::StreamsChannel ActionView::Base ActionController::Base ::ApplicationController].each do |constant|
+    %w[
+      Turbo::StreamsChannel ActionView::Base ActionController::Base ::ApplicationController
+      ActionCable::Server::Base ActionDispatch::Http::UploadedFile
+    ].each do |constant|
       it "rejects #{constant} in application/ and allows it in ui/" do
         write "app/contexts/orders/application/thing.rb", in_orders(constant)
         write "app/contexts/orders/ui/thing_page.rb", in_orders(constant)

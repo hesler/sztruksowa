@@ -61,6 +61,11 @@ RSpec.describe Notes::ImageAttachment do
     end
   end
 
+  it "cannot be told to skip validation" do
+    expect { described_class.new(filename: "a.txt", content_type: "text/plain", byte_size: 1, validate: false) }
+      .to raise_error(ArgumentError)
+  end
+
   it "cannot be copied into an invalid state" do
     expect { attachment.with(content_type: "text/plain") }.to raise_error(Notes::InvalidNote)
   end

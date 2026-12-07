@@ -64,3 +64,10 @@ The system SHALL discard a note's image when the note is deleted.
 - **GIVEN** a note with an image
 - **WHEN** the person deletes the note
 - **THEN** the note is gone and its image is no longer reachable
+
+### Requirement: Images are accepted only through the note forms
+The system SHALL accept an image only as part of creating or editing a note, and SHALL answer a direct upload request with not found without storing anything.
+
+#### Scenario: Direct upload request
+- **WHEN** a client sends a direct upload request
+- **THEN** the response is not found and nothing is stored

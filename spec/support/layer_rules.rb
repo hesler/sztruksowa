@@ -9,7 +9,7 @@ class LayerRules
     ActiveRecord ActiveStorage ApplicationController ApplicationRecord Rails Turbo
   ].freeze
   PERSISTENCE = %w[ActiveRecord ActiveStorage ApplicationRecord].freeze
-  DELIVERY = %w[ActionController ActionView ApplicationController Turbo].freeze
+  DELIVERY = %w[ActionCable ActionController ActionDispatch ActionView ApplicationController Turbo].freeze
 
   FORBIDDEN_FRAMEWORK = {
     "domain" => FRAMEWORK,

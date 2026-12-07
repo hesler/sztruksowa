@@ -81,7 +81,7 @@ Two checks run in CI:
   | From | May use | Framework constants it must not use |
   |---|---|---|
   | `domain/` | `domain` | all of Rails |
-  | `application/` | `application`, `domain` | Active Record, Active Storage, Action Controller, Action View, Turbo |
+  | `application/` | `application`, `domain` | Active Record, Active Storage, Action Cable, Action Controller, Action Dispatch, Action View, Turbo |
   | `infrastructure/` | `infrastructure`, `application`, `domain` | none |
   | `ui/` | `ui`, `application`, `domain` (constants and errors) | Active Record, Active Storage |
   | `public/` | `public`, `application`, `domain` | as `application/` |

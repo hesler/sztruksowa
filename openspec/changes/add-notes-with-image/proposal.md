@@ -9,7 +9,7 @@ The delivery pipeline (OpenSpec → implementer → parallel reviewers → local
 - Add a neutral `notes` bounded context: a person can create, view, edit and delete notes (title and body) and optionally attach one image to a note.
 - The notes list is the home page. Creating, editing and deleting happen in place with Turbo Frames and Turbo Streams; other open browser tabs see changes without a reload.
 - Establish reusable foundations in `app/shared/`: command bus, query bus, event bus and a result type.
-- Establish the layout for a context: layer directories, how controllers, views, ViewComponents and Stimulus controllers are loaded from inside a context, and the composition root that wires handlers to repositories.
+- Establish the layout for a context: layer directories, how controllers, views, ViewComponents and Stimulus controllers are loaded from inside a context, and the wiring: a registration unit per context that connects its handlers to repositories and the buses, and the composition root that calls these units.
 - Record these decisions as ADRs 0004-0006 and fill in the reference parts of `docs/ui-guide.md`.
 - Add one Playwright E2E test for the critical path (create a note with an image).
 
