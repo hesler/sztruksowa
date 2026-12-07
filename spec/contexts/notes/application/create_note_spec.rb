@@ -37,6 +37,13 @@ RSpec.describe Notes::Commands::CreateNoteHandler do
     expect(repository.find(result.value!).body).to eq("#{"a\n" * 4_999}ab")
   end
 
+  # PostgreSQL rejects a NUL byte in text.
+  it "drops NUL bytes from the title and the body" do
+    result = create(title: "Buy\u0000 milk", body: "2\u0000 liters")
+
+    expect(repository.find(result.value!)).to have_attributes(title: "Buy milk", body: "2 liters")
+  end
+
   describe "an invalid note" do
     let(:add_calls) { [] }
 
@@ -48,6 +55,10 @@ RSpec.describe Notes::Commands::CreateNoteHandler do
       expect(result.errors).to eq(title: [ "is required" ])
       expect(add_calls).to be_empty
       expect(published).to be_empty
+    end
+
+    it "requires a title of more than NUL bytes" do
+      expect(create(title: "\u0000 \u0000").errors).to eq(title: [ "is required" ])
     end
 
     it "reports an unsupported image" do

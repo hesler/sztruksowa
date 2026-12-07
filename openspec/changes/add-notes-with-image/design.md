@@ -28,7 +28,7 @@ app/contexts/notes/
   application/                  # commands/, queries/, read_models/, event handlers
   infrastructure/               # note_record.rb (AR), active_record_note_repository.rb, query handlers
   ui/
-    controllers/ components/ views/ javascript/controllers/
+    controllers/ components/ views/ javascript/controllers/notes/
 ```
 
 Each layer directory is a Zeitwerk root directory with the context as its namespace, so constants stay short: `Notes::Note`, `Notes::Commands::CreateNote`, `Notes::NotesController`, `Notes::NoteCardComponent`. The list is configured once in `config/initializers/contexts.rb`: `public`, `domain`, `domain/events`, `application`, `application/read_models`, `infrastructure`, `ui`, `ui/controllers`, `ui/components`. Views live in `ui/views/` (added to the view paths), so the notes controller renders `notes/notes/index`. Shared UI components live in `app/shared/ui/components/` as `Shared::...`.
@@ -59,23 +59,23 @@ The domain files use no Rails and no ActiveRecord. The content type is the sniff
 
 ### D4. Application and infrastructure
 
-- Commands: `CreateNote(title, body, image: nil)`, `UpdateNote(id, title, body, image: nil, remove_image: false)`, `DeleteNote(id)`. `image` is `Notes::ImageUpload(io, filename, content_type, byte_size)`, built in `ui` from `ActionDispatch::Http::UploadedFile`; the content type is detected from the file content with `Marcel::MimeType.for(io, name: filename)`, not taken from the client.
+- Commands: `CreateNote(title, body, image: nil)`, `UpdateNote(id, title, body, image: nil, remove_image: false)`, `DeleteNote(id)`. `image` is `Notes::ImageUpload(io, filename, content_type, byte_size)`, built in `ui` from `ActionDispatch::Http::UploadedFile`; the content type is detected from the file content with `Marcel::MimeType.for(io)`, not taken from the client. The name is not passed: for content it does not recognise, such as plain text, Marcel falls back to the extension and would accept a text file called "photo.png". `ImageUpload` replaces a blank file name with "image" (the image address ends with the name) and drops what the database cannot store.
 - Command handlers succeed with the note's id. An unknown id is not a validation failure: handlers and `GetNote` raise `Notes::NoteNotFound`, which `ui` turns into a not-found response.
 - Commands and queries take request values as they are: `id` is parsed by `Notes::NoteId` (anything but digits becomes `nil`, so `"1abc"` is not read as 1), and `remove_image` is true only for `true` or `"1"`.
-- Create and update handlers turn CRLF line breaks into LF before the 10000 limit applies, and collect text and image errors so that a form shows both.
+- Create and update handlers drop NUL bytes (PostgreSQL rejects them) and turn CRLF line breaks into LF before the 10000 limit applies, and collect text and image errors so that a form shows both.
 - Queries: `ListNotes` and `GetNote(id)` return read models `Notes::NoteSummary` and `Notes::NoteDetail` (`Data`, including `image_url_params`, the arguments of `rails_service_blob_path`, or `nil`). Query handlers live in `infrastructure/`, read through the AR model with `includes(image_attachment: :blob)` (no N+1) and never build aggregates.
 - Persistence: AR model `Notes::NoteRecord` (table `notes`: `title` string not null, `body` text not null default "", timestamps, index on `created_at`) with `has_one_attached :image`. `ActiveRecordNoteRepository` maps record ↔ aggregate, wraps note and attachment changes in one transaction, and attaches or purges the image. It uploads the file inside that transaction: ActiveStorage on its own uploads after the commit, when the old image is already detached, so a failed upload would lose it. A failed domain validation happens before anything is written, so a failed edit leaves the old image untouched.
 - Delete: the repository destroys the record; `has_one_attached` purges the blob in a background job (the test environment uses the `:test` queue adapter).
 - Events: after each successful command the handler publishes `NoteCreated/Updated/Deleted` (id only).
-- Live updates: an event subscriber in `ui/` (`Notes::BroadcastNoteChanges`) uses `Turbo::StreamsChannel.broadcast_*_to "notes"` to prepend, replace or remove the note card, rendering `Notes::NoteCardComponent` from a read model fetched through the query bus. The page subscribes with `turbo_stream_from "notes"`. Development uses the async Action Cable adapter; production adapter is out of scope (local only).
+- Live updates: an event subscriber in `ui/` (`Notes::BroadcastNoteChanges`) uses `Turbo::StreamsChannel.broadcast_*_to "notes"` to prepend the note's frame, replace the card inside it, or remove the frame, rendering `Notes::NoteCardComponent` from a read model fetched through the query bus. The page subscribes with `turbo_stream_from "notes"`. Development uses the async Action Cable adapter; production adapter is out of scope (local only).
 
 ### D5. UI (reference patterns; updates `docs/ui-guide.md`)
 
-- Routes: `root "notes/notes#index"` and `resources :notes, only: %i[index new create edit update destroy], controller: "notes/notes"`.
-- Page structure: a `turbo_frame_tag "new_note"` holding the create form, a `notes` list container, and one `turbo_frame_tag dom_id(note)` per card. Edit replaces the card's frame with the edit form; cancel and a successful update return the card.
-- Responses: success → Turbo Stream (`prepend`, `replace`, `remove`) or HTML for non-Turbo requests; validation failure → re-rendered form with status `422`. The creating tab gets its card from the stream response; the broadcast must not duplicate it, so the broadcast replaces an existing card with the same id, or prepends only when absent (stable ids make `prepend` idempotent via remove-then-prepend).
-- Components: `Notes::NoteCardComponent`, `Notes::NoteFormComponent`; shared `Shared::ButtonComponent` and `Shared::FormFieldComponent`. Tokens in `@theme` are introduced here (colors, spacing, radius, font), replacing the placeholder in `docs/ui-guide.md`.
-- Stimulus: `notes--image-preview` (shows the chosen file name and a client-side preview, warns on files over 5 MB; the server stays authoritative). Loaded from `app/contexts/notes/ui/javascript/controllers` through an extra importmap pin and asset path (new ADR 0006); identifier uses the context prefix.
+- Routes: `root "notes/notes#index"` and `resources :notes, only: %i[index show new create edit update destroy], controller: "notes/notes"`. `show` renders one card: it is the address of a note and what cancelling an edit loads into the frame.
+- Page structure: a `turbo_frame_tag "new_note"` holding the create form, a `notes` list container, and one frame `note_<id>` per card (named as `dom_id` would; read models are not ActiveModel objects). Edit replaces the card's frame with the edit form; cancel and a successful update return the card.
+- Responses: success → Turbo Stream (`prepend`, `replace`, `remove`) or HTML for non-Turbo requests; validation failure → re-rendered form with status `422`. The creating tab gets its card from the stream response and again from the broadcast. It stays one card because Turbo's `prepend` first removes a child with the same id. An update broadcast targets the card (`note_<id>_card`), not the frame, so a tab that is editing that note keeps its form. A missing note is a `404` page, wrapped in the requested frame for frame requests.
+- Components: `Notes::NoteCardComponent`, `Notes::NoteFormComponent`, `Notes::NoteListComponent` (list and empty state); shared `Shared::ButtonComponent` and `Shared::FormFieldComponent`. Tokens in `@theme` are introduced here (colors, spacing, radius, font), replacing the placeholder in `docs/ui-guide.md`.
+- Stimulus: `notes--image-preview` (shows the chosen file name and a client-side preview, warns on files over 5 MB; the server stays authoritative). Loaded from `app/contexts/notes/ui/javascript/controllers/notes` through an extra importmap pin and asset path (new ADR 0006); identifier uses the context prefix.
 
 ### D6. Enforcement of layer rules
 
@@ -94,6 +94,6 @@ The domain files use no Rails and no ActiveRecord. The content type is the sniff
 - [Packwerk sees neither layers nor privacy] → the architecture spec in D6 is part of `bin/ci`; revisit if it proves too weak.
 - [Unbounded list without pagination] → acceptable for a pilot; the performance review will note it, and pagination is a follow-up change.
 - [Bus and composition root look heavy for CRUD] → deliberate: this is the reference pattern; ADR 0001 allows documented exceptions for trivial cases later.
-- [Duplicate cards from response plus broadcast] → ids are stable and the broadcast uses replace-or-prepend; covered by a request spec and the E2E test.
+- [Duplicate cards from response plus broadcast] → ids are stable and Turbo's `prepend` replaces a card with the same id; covered by a request spec and the E2E test.
 - [Async Action Cable in development only] → fine for local use; flagged in ADR 0005 if deployment is ever planned.
 - [Content type detection depends on Marcel reading the file] → tests cover a renamed text file and a PDF.

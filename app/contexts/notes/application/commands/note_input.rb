@@ -5,9 +5,9 @@ module Notes
       private
 
       # Browsers submit line breaks as CRLF, which would count twice toward the
-      # body limit.
-      def normalize_line_breaks(text)
-        text.to_s.gsub(/\r\n?/, "\n")
+      # body limit. NUL bytes are dropped because the database cannot store them.
+      def clean_text(text)
+        text.to_s.delete("\u0000").gsub(/\r\n?/, "\n")
       end
 
       # Adds the broken rules to +errors+ and carries on, so that a form can show

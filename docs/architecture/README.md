@@ -21,6 +21,7 @@ app/
         controllers/
         components/         # ViewComponents
         views/              # ERB views, added to the view paths
+        javascript/         # Stimulus controllers, in controllers/<context>/
   shared/                   # namespace Shared: buses, result, base error; ui/components/
 ```
 

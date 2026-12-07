@@ -76,4 +76,9 @@ Rails.application.config.to_prepare do
   commands.register(Notes::Commands::DeleteNote, Notes::Commands::DeleteNoteHandler.new(**notes))
   queries.register(Notes::Queries::ListNotes, Notes::ListNotesHandler.new)
   queries.register(Notes::Queries::GetNote, Notes::GetNoteHandler.new)
+
+  broadcasts = Notes::BroadcastNoteChanges.new(queries: queries)
+  Shared::Buses.events.subscribe(Notes::NoteCreated) { |event| broadcasts.created(event) }
+  Shared::Buses.events.subscribe(Notes::NoteUpdated) { |event| broadcasts.updated(event) }
+  Shared::Buses.events.subscribe(Notes::NoteDeleted) { |event| broadcasts.deleted(event) }
 end

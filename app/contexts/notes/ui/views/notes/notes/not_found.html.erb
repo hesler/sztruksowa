@@ -1,0 +1,9 @@
+<% message = capture do %>
+  <div class="space-y-2 rounded-card border border-line bg-card p-card">
+    <h1 class="text-lg font-semibold">Note not found</h1>
+    <p class="text-muted">It may have been deleted.</p>
+    <%= link_to "All notes", root_path, class: "text-accent underline", data: { turbo_frame: "_top" } %>
+  </div>
+<% end %>
+<%# Turbo shows a response to a frame only if it holds that frame. %>
+<%= turbo_frame_request? ? turbo_frame_tag(turbo_frame_request_id) { message } : message %>

@@ -27,12 +27,12 @@ Each task is delivered test-first and leaves `bin/ci` green.
 
 ## 4. UI
 
-- [ ] 4.1 Add shared `Shared::ButtonComponent` and `Shared::FormFieldComponent`, introduce the design tokens in `@theme` (colors, spacing, radius, font) and the base layout; verify ViewComponent specs with `render_inline` and `bin/rails tailwindcss:build` succeeds
-- [ ] 4.2 Add `Notes::NoteCardComponent` and `Notes::NoteFormComponent` (including the image field and a remove-image checkbox on edit); verify component specs for card with and without image, form with errors, and the empty state
-- [ ] 4.3 Add routes, `Notes::NotesController` and views (index with empty state, new, edit, Turbo Stream responses for create, update and destroy, `422` on invalid input, not-found handling); verify request specs for HTML and Turbo Stream responses, validation failures, unsupported file type, oversized file, renamed text file and missing note
-- [ ] 4.4 Add Stimulus controller `notes--image-preview`, the importmap pin and asset path for context JavaScript, and write ADR 0006; verify the importmap resolves the controller (`bin/importmap json` lists it) and the page renders the controller attribute in a request spec
-- [ ] 4.5 Add `Notes::BroadcastNoteChanges` subscriber and `turbo_stream_from "notes"` on the index page; verify specs asserting the broadcast streams (prepend, replace, remove) and that the creating response does not produce a duplicate card
-- [ ] 4.6 Update `docs/ui-guide.md` with the real tokens, component list, Turbo frame naming and the Stimulus loading convention; verify every referenced path and class name exists
+- [x] 4.1 Add shared `Shared::ButtonComponent` and `Shared::FormFieldComponent`, introduce the design tokens in `@theme` (colors, spacing, radius, font) and the base layout; verify ViewComponent specs with `render_inline` and `bin/rails tailwindcss:build` succeeds
+- [x] 4.2 Add `Notes::NoteCardComponent` and `Notes::NoteFormComponent` (including the image field and a remove-image checkbox on edit); verify component specs for card with and without image, form with errors, and the empty state
+- [x] 4.3 Add routes, `Notes::NotesController` and views (index with empty state, new, edit, Turbo Stream responses for create, update and destroy, `422` on invalid input, not-found handling); verify request specs for HTML and Turbo Stream responses, validation failures, unsupported file type, oversized file, renamed text file and missing note
+- [x] 4.4 Add Stimulus controller `notes--image-preview`, the importmap pin and asset path for context JavaScript, and write ADR 0006; verify the importmap resolves the controller (`bin/importmap json` lists it) and the page renders the controller attribute in a request spec
+- [x] 4.5 Add `Notes::BroadcastNoteChanges` subscriber and `turbo_stream_from "notes"` on the index page; verify specs asserting the broadcast streams (prepend, replace, remove) and that the creating response does not produce a duplicate card
+- [x] 4.6 Update `docs/ui-guide.md` with the real tokens, component list, Turbo frame naming and the Stimulus loading convention; verify every referenced path and class name exists
 
 ## 5. End-to-end and finish
 

@@ -1,0 +1,6 @@
+<%= turbo_stream.prepend Notes::NoteListComponent::DOM_ID do %>
+  <%= render Notes::NoteCardComponent.new(note: @note) %>
+<% end %>
+<%= turbo_stream.replace Notes::NoteFormComponent::NEW_FRAME_ID do %>
+  <%= render Notes::NoteFormComponent.new %>
+<% end %>

@@ -1,0 +1,8 @@
+<div id="<%= DOM_ID %>" class="space-y-gutter">
+  <p class="hidden rounded-card border border-dashed border-line p-card text-center text-muted only:block">
+    No notes yet. Add your first one with the form above.
+  </p>
+  <% @notes.each do |note| %>
+    <%= render Notes::NoteCardComponent.new(note: note) %>
+  <% end %>
+</div>

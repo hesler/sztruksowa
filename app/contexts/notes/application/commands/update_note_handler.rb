@@ -13,7 +13,7 @@ module Notes
         note = @repository.find(command.id)
         errors = {}
         image = collect_errors(errors) { command.image&.to_attachment }
-        collect_errors(errors) { note.revise(title: command.title, body: normalize_line_breaks(command.body)) }
+        collect_errors(errors) { note.revise(title: clean_text(command.title), body: clean_text(command.body)) }
         return Shared::Result.failure(errors) if errors.any?
 
         if image
