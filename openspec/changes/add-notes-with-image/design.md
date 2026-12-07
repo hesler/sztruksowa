@@ -23,7 +23,7 @@ See proposal.md for motivation. Today the app is a bare Rails 8.1 skeleton: `app
 ```
 app/contexts/notes/
   package.yml
-  public/                       # notes.rb: facade other contexts may call (empty for now)
+  public/                       # what other contexts may call (empty for now, .keep only)
   domain/                       # note.rb, note_repository.rb (port), image_attachment.rb, events/
   application/                  # commands/, queries/, read_models/, event handlers
   infrastructure/               # note_record.rb (AR), active_record_note_repository.rb, query handlers
@@ -31,7 +31,9 @@ app/contexts/notes/
     controllers/ components/ views/ javascript/controllers/
 ```
 
-Zeitwerk collapses the layer directories so constants stay short: `Notes::Note`, `Notes::Commands::CreateNote`, `Notes::NotesController`, `Notes::NoteCardComponent`. The collapse list is configured once in `config/initializers/contexts.rb`: `domain`, `application`, `infrastructure`, `ui`, `ui/controllers`, `ui/components`. Views live in `ui/views/` (added to the view paths), so the notes controller renders `notes/notes/index`. Shared UI components live in `app/shared/ui/components/` as `Shared::...`.
+Each layer directory is a Zeitwerk root directory with the context as its namespace, so constants stay short: `Notes::Note`, `Notes::Commands::CreateNote`, `Notes::NotesController`, `Notes::NoteCardComponent`. The list is configured once in `config/initializers/contexts.rb`: `public`, `domain`, `domain/events`, `application`, `application/read_models`, `infrastructure`, `ui`, `ui/controllers`, `ui/components`. Views live in `ui/views/` (added to the view paths), so the notes controller renders `notes/notes/index`. Shared UI components live in `app/shared/ui/components/` as `Shared::...`.
+
+Zeitwerk `collapse` was the first choice and was rejected during implementation: Packwerk builds its constant map from the root directories, so it silently ignores references to constants in collapsed directories.
 
 Alternative considered: keep layer namespaces (`Notes::Domain::Note`). Rejected: long constants everywhere for little gain, since layer rules are enforced by checks (D6), not by names.
 
@@ -42,6 +44,7 @@ Consequence: names are unique per context across layers; a `Notes::Note` aggrega
 - `Shared::Result` (`Success(value)`, `Failure(errors)`) is what commands return. Errors are a hash `{ attribute => [messages] }` usable directly by forms.
 - `Shared::CommandBus#call(command)` and `Shared::QueryBus#call(query)` look up one handler per command or query class in a registry and raise if none or several are registered. Commands and queries are immutable `Data.define` objects. Handlers are plain objects with `call(message)` and keyword-injected collaborators.
 - `Shared::EventBus` wraps `ActiveSupport::Notifications`: `publish(event)` and `subscribe(EventClass) { |event| ... }`, synchronous and in-process. Events are `Data.define` objects in `domain/events/` (`Notes::NoteCreated`, `Notes::NoteUpdated`, `Notes::NoteDeleted`). Handlers publish events after a successful save, never from AR callbacks.
+- `Shared::Buses` also holds the event bus; it is reset before a code reload so subscribers are not duplicated.
 - Composition root: `config/initializers/contexts.rb` (inside `Rails.application.config.to_prepare`) builds repositories and handlers and registers them on the buses; it is the only place that knows infrastructure classes together with application classes. Controllers receive the buses through `Shared::Buses` (module-level accessors), which tests can reset.
 
 Alternatives considered: a DI container gem or dry-rb (rejected, ADR 0001: no frameworks yet); calling handlers directly from controllers without a bus (rejected: no seam for logging, transactions or later async handling, and weaker pattern for agents to copy).
@@ -73,19 +76,19 @@ The domain files use no Rails and no ActiveRecord. The content type is the sniff
 
 ### D6. Enforcement of layer rules
 
-- Packwerk: package for the root plus `app/contexts/notes` (`enforce_dependencies`, `enforce_privacy`), with `public/` as the public path; `app/shared` is a package every context may depend on.
-- Because layer directories are collapsed (D1), Packwerk cannot see layers. A plain RSpec "architecture" spec scans files by directory: no `ActiveRecord`, `ActionController`, `Rails`, `ActiveStorage`, `ApplicationRecord`, or `Turbo` constants in `domain/`; no `ActiveRecord` or `ApplicationRecord` in `application/`, `ui/`; `ui/` does not reference `infrastructure` classes. It runs in `bin/ci`.
+- Packwerk: package for the root plus `app/contexts/notes` (`enforce_dependencies`; depends on `app/shared` and, for the Rails base classes, on the root); `app/shared` is a package every context may depend on. Packwerk 3 has no privacy check (it moved to the `packwerk-extensions` gem, which we do not add), so `public/` as the only entry point is checked by the architecture spec below.
+- Packwerk checks packages, not layers (D1). A plain RSpec "architecture" spec scans files by directory: no `ActiveRecord`, `ActionController`, `Rails`, `ActiveStorage`, `ApplicationRecord`, or `Turbo` constants in `domain/`; no `ActiveRecord` or `ApplicationRecord` in `application/`, `ui/`; `ui/` does not reference `infrastructure` classes; code outside a context references only its `public/` constants (the composition root and routes excepted). It runs in `bin/ci`.
 
 ### Where the ADRs go
 
-- ADR 0004: context layout, collapsing and view paths (D1, D6).
+- ADR 0004: context layout, autoload roots and view paths (D1, D6).
 - ADR 0005: buses, result and composition root (D2).
 - ADR 0006: context-local Stimulus controllers and assets (D5, last bullet).
 - ADR 0003 gets a short addendum when the first E2E test is added.
 
 ## Risks / Trade-offs
 
-- [Collapsing layer directories hides layers from Packwerk] → the architecture spec in D6 is part of `bin/ci`; revisit if it proves too weak.
+- [Packwerk sees neither layers nor privacy] → the architecture spec in D6 is part of `bin/ci`; revisit if it proves too weak.
 - [Unbounded list without pagination] → acceptable for a pilot; the performance review will note it, and pagination is a follow-up change.
 - [Bus and composition root look heavy for CRUD] → deliberate: this is the reference pattern; ADR 0001 allows documented exceptions for trivial cases later.
 - [Duplicate cards from response plus broadcast] → ids are stable and the broadcast uses replace-or-prepend; covered by a request spec and the E2E test.

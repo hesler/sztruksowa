@@ -6,20 +6,25 @@ A modular monolith in Rails. Each **context** (bounded context) is a self-contai
 
 ```
 app/
-  contexts/                 # autoload root: Orders::Domain::Order == app/contexts/orders/domain/order.rb
+  contexts/                 # one directory per context
     <context>/
-      package.yml           # Packwerk: dependencies and public API
+      package.yml           # Packwerk: dependencies
       public/               # the only things other contexts may use
-      domain/               # aggregates, value objects, events, domain services, ports (interfaces)
+      domain/               # aggregates, value objects, domain services, ports (interfaces)
+        events/             # domain events
       application/
         commands/           # Command (data) + Handler (use-case logic)
-        queries/            # Query + read model (struct/hash), read-only
-      infrastructure/       # ActiveRecord models, repositories, ActiveStorage adapters
-      ui/                   # controllers, ERB views, ViewComponents, Stimulus controllers
-  shared/                   # command bus, event bus, base classes, shared types
+        queries/            # Query objects, read-only
+        read_models/        # what queries return
+      infrastructure/       # ActiveRecord models, repositories, query handlers, ActiveStorage adapters
+      ui/
+        controllers/
+        components/         # ViewComponents
+        views/              # ERB views, added to the view paths
+  shared/                   # namespace Shared: buses, result, base error; ui/components/
 ```
 
-`ui/` and views still have to fit Rails conventions (view paths, routing). How exactly is decided in an ADR after the first walking skeleton.
+Layer directories do not appear in constant names: `app/contexts/orders/domain/order.rb` is `Orders::Order`, `.../application/commands/place_order.rb` is `Orders::Commands::PlaceOrder` ([ADR 0004](../adr/0004-context-layout-and-autoloading.md)). Names are therefore unique within a context.
 
 ## Dependency rules
 
@@ -34,14 +39,15 @@ ui  ──►  application  ──►  domain  ◄──  infrastructure
 
 ## CQRS
 
-- **Command**: an immutable object carrying intent (`PlaceOrder.new(...)`) plus a handler. Returns a simple result (success or validation errors). Changes state through a repository.
+- **Command**: an immutable object carrying intent (`PlaceOrder.new(...)`) plus a handler. Returns a `Shared::Result` (success or validation errors). Changes state through a repository.
 - **Query**: an object with parameters plus an executing class. Reads directly from the database (SQL or AR in `infrastructure`) into read models. Does not use aggregates.
 - One database for reads and writes. We separate models and code paths, not infrastructure.
+- Commands and queries go through `Shared::Buses`; handlers are wired in the composition root, `config/initializers/contexts.rb` ([ADR 0005](../adr/0005-buses-result-and-composition-root.md)).
 
 ## Communication between contexts
 
-1. Synchronous: through a class in `public/` (Packwerk enforces the boundaries).
-2. Asynchronous: domain events published on the event bus (`ActiveSupport::Notifications`), handled by handlers in other contexts.
+1. Direct calls: through a class in `public/`.
+2. Domain events published on `Shared::EventBus` (`ActiveSupport::Notifications`; synchronous, in-process), handled by handlers in other contexts.
 
 ## Hotwire
 
@@ -56,4 +62,4 @@ Controllers return HTML or a Turbo Stream. Turbo broadcasts that update multiple
 
 ## Enforcement
 
-`bin/packwerk check` runs in CI. Architecture rules that can be checked automatically go into Packwerk or specs; the rest is covered by review (the `review-architecture` agent).
+`bin/packwerk check` runs in CI and checks dependencies between packages. It does not check privacy (`public/`) or layers. Architecture rules that can be checked automatically go into Packwerk or specs; the rest is covered by review (the `review-architecture` agent).

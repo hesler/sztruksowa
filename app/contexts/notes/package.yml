@@ -1,0 +1,6 @@
+# Notes bounded context. Its public API lives in public/.
+enforce_dependencies: true
+dependencies:
+  # The root package, for the Rails base classes (ApplicationRecord, ApplicationController).
+  - "."
+  - app/shared

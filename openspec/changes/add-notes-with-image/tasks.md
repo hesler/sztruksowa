@@ -4,19 +4,19 @@ Each task is delivered test-first and leaves `bin/ci` green.
 
 ## 1. Context foundations
 
-- [ ] 1.1 Configure Zeitwerk collapsing for `app/contexts/*/{domain,application,infrastructure,ui,ui/controllers,ui/components}`, the context view paths and the `app/shared` namespace in `config/initializers/contexts.rb`; verify with a spec that autoloads a throwaway constant from a collapsed directory (remove the fixture afterwards) and `bin/rails zeitwerk:check` passes
-- [ ] 1.2 Add `Shared::Result`, `Shared::DomainError` and specs covering success, failure with an errors hash, and unwrapping; verify the specs pass
-- [ ] 1.3 Add `Shared::CommandBus` and `Shared::QueryBus` with a registry that raises on missing or duplicate handlers, plus `Shared::Buses` accessors resettable in tests; verify with specs for dispatch, missing handler and duplicate handler
-- [ ] 1.4 Add `Shared::EventBus` over `ActiveSupport::Notifications` (`publish`, `subscribe`) and verify with specs for delivery, multiple subscribers and unsubscribe in test teardown
-- [ ] 1.5 Create the `notes` package (`app/contexts/notes/package.yml`, `public/`) and a root dependency on `app/shared`; verify `bin/packwerk validate` and `bin/packwerk check` pass
-- [ ] 1.6 Write ADR 0004 (context layout and collapsing) and ADR 0005 (buses, result, composition root) and link both in `docs/adr/README.md`; update the layout section of `docs/architecture/README.md`; verify links resolve
+- [x] 1.1 Configure the context layer directories as Zeitwerk roots (design D1), the context view paths and the `app/shared` namespace in `config/initializers/contexts.rb`; verify with a spec that autoloads a throwaway constant from a layer directory (remove the fixture afterwards) and `bin/rails zeitwerk:check` passes
+- [x] 1.2 Add `Shared::Result`, `Shared::DomainError` and specs covering success, failure with an errors hash, and unwrapping; verify the specs pass
+- [x] 1.3 Add `Shared::CommandBus` and `Shared::QueryBus` with a registry that raises on missing or duplicate handlers, plus `Shared::Buses` accessors resettable in tests; verify with specs for dispatch, missing handler and duplicate handler
+- [x] 1.4 Add `Shared::EventBus` over `ActiveSupport::Notifications` (`publish`, `subscribe`) and verify with specs for delivery, multiple subscribers and unsubscribe in test teardown
+- [x] 1.5 Create the `notes` package (`app/contexts/notes/package.yml`, `public/`) and a root dependency on `app/shared`; verify `bin/packwerk validate` and `bin/packwerk check` pass
+- [x] 1.6 Write ADR 0004 (context layout and autoloading) and ADR 0005 (buses, result, composition root) and link both in `docs/adr/README.md`; update the layout section of `docs/architecture/README.md`; verify links resolve
 
 ## 2. Domain
 
 - [ ] 2.1 Add value object `Notes::ImageAttachment` with allowed types (JPEG, PNG, WebP, GIF) and the 5 MB inclusive limit; verify unit specs (no Rails, `require "spec_helper"`) for each type, an unsupported type, 5 MB accepted and 5 MB + 1 byte rejected
 - [ ] 2.2 Add aggregate `Notes::Note` with `create`, `rename`, `rewrite`, `attach_image`, `remove_image`, title stripping and the 120/10000 limits, raising `Notes::InvalidNote` with an errors hash; verify unit specs for blank title, 120 vs 121 characters, whitespace stripping, long body and image replacement
 - [ ] 2.3 Add domain events `NoteCreated`, `NoteUpdated`, `NoteDeleted`, the `Notes::NoteNotFound` error and the `Notes::NoteRepository` port documented as a duck type; verify with a shared RSpec contract example (`it_behaves_like "a note repository"`) exercised against an in-memory implementation used by later handler specs
-- [ ] 2.4 Add the architecture spec (`spec/architecture/layers_spec.rb`) forbidding Rails, ActiveRecord, ActiveStorage and Turbo constants in `domain/`, ActiveRecord in `application/` and `ui/`, and `infrastructure` references from `ui/`; verify it passes and that a deliberately added forbidden reference makes it fail (then remove it)
+- [ ] 2.4 Add the architecture spec (`spec/architecture/layers_spec.rb`) forbidding Rails, ActiveRecord, ActiveStorage and Turbo constants in `domain/`, ActiveRecord in `application/` and `ui/`, and `infrastructure` references from `ui/`, and references from outside a context to anything but its `public/` constants (composition root and routes excepted); verify it passes and that a deliberately added forbidden reference makes it fail (then remove it)
 
 ## 3. Application and persistence
 
