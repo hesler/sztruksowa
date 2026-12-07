@@ -20,10 +20,10 @@ Each task is delivered test-first and leaves `bin/ci` green.
 
 ## 3. Application and persistence
 
-- [ ] 3.1 Add migration creating `notes` (`title` not null, `body` not null default `""`, timestamps, index on `created_at`), AR model `Notes::NoteRecord` with `has_one_attached :image`, and `Notes::ActiveRecordNoteRepository`; verify the shared repository contract examples pass against it, including a transactional failure leaving the old image in place
-- [ ] 3.2 Add `Notes::ImageUpload` and the commands `CreateNote`, `UpdateNote`, `DeleteNote` with handlers that map `InvalidNote` to `Result.failure`, persist through the port and publish events; verify handler specs using the in-memory repository (valid, invalid, not found, image replace and remove, events published once)
-- [ ] 3.3 Add queries `ListNotes` and `GetNote`, read models `NoteSummary` and `NoteDetail`, and infrastructure query handlers that preload the image attachment; verify specs for newest-first ordering, not found, and a query-count assertion proving no N+1 for 10 notes with images
-- [ ] 3.4 Add the composition root in `config/initializers/contexts.rb` registering handlers on the buses and the event subscribers; verify with a request-level smoke spec that `Shared::Buses.command` can create a note end to end through the real repository
+- [x] 3.1 Add migration creating `notes` (`title` not null, `body` not null default `""`, timestamps, index on `created_at`), AR model `Notes::NoteRecord` with `has_one_attached :image`, and `Notes::ActiveRecordNoteRepository`; verify the shared repository contract examples pass against it, including a transactional failure leaving the old image in place
+- [x] 3.2 Add `Notes::ImageUpload` and the commands `CreateNote`, `UpdateNote`, `DeleteNote` with handlers that map `InvalidNote` to `Result.failure`, persist through the port and publish events; verify handler specs using the in-memory repository (valid, invalid, not found, image replace and remove, events published once)
+- [x] 3.3 Add queries `ListNotes` and `GetNote`, read models `NoteSummary` and `NoteDetail`, and infrastructure query handlers that preload the image attachment; verify specs for newest-first ordering, not found, and a query-count assertion proving no N+1 for 10 notes with images
+- [x] 3.4 Add the composition root in `config/initializers/contexts.rb` registering handlers on the buses and the event subscribers; verify with a request-level smoke spec that `Shared::Buses.command` can create a note end to end through the real repository
 
 ## 4. UI
 

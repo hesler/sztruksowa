@@ -14,7 +14,7 @@ ADR 0001 asks for CQRS-lite with our own simple command bus and event bus, and n
 - Commands and queries are immutable `Data.define` objects. Handlers are plain objects with `call(message)` and keyword-injected collaborators.
 - `Shared::EventBus` wraps `ActiveSupport::Notifications` with `publish(event)` and `subscribe(EventClass)`. Delivery is synchronous and in-process. Handlers publish after a successful save, never from ActiveRecord callbacks.
 - `Shared::Buses` holds the application's instances (`command`, `query`, `events`).
-- Composition root: `config/initializers/contexts.rb`, inside `Rails.application.config.to_prepare`, builds repositories and handlers and registers them. It is the only place that knows application and infrastructure classes together. The same file resets the buses before a code reload, so event subscribers are not duplicated.
+- Composition root: `config/initializers/contexts.rb`, inside `Rails.application.config.to_prepare`, builds repositories and handlers and registers them. It is the only place that knows application and infrastructure classes together. The block starts from empty buses, so it can run again, and the same file resets them before a code reload, so event subscribers are not duplicated.
 
 ## Consequences
 

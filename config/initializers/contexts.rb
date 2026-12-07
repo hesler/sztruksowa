@@ -60,3 +60,20 @@ end
 # Event subscriptions are held by ActiveSupport::Notifications and would survive
 # a code reload, so drop them before the classes are unloaded.
 Rails.application.reloader.before_class_unload { Shared::Buses.reset! }
+
+# Composition root: the one place that knows application and infrastructure
+# classes together (docs/adr/0005). Runs at boot and after every code reload,
+# and starts from empty buses so that running it again is safe.
+Rails.application.config.to_prepare do
+  Shared::Buses.reset!
+
+  commands = Shared::Buses.command
+  queries = Shared::Buses.query
+  notes = { repository: Notes::ActiveRecordNoteRepository.new, events: Shared::Buses.events }
+
+  commands.register(Notes::Commands::CreateNote, Notes::Commands::CreateNoteHandler.new(**notes))
+  commands.register(Notes::Commands::UpdateNote, Notes::Commands::UpdateNoteHandler.new(**notes))
+  commands.register(Notes::Commands::DeleteNote, Notes::Commands::DeleteNoteHandler.new(**notes))
+  queries.register(Notes::Queries::ListNotes, Notes::ListNotesHandler.new)
+  queries.register(Notes::Queries::GetNote, Notes::GetNoteHandler.new)
+end
