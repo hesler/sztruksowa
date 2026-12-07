@@ -116,6 +116,7 @@ Notable changes, newest first. Add an entry in the pull request that makes the c
 ### Unreleased
 
 - Delivery through GitLab merge requests by default (`glab`), with a GitLab CI pipeline running `bin/ci`.
+- Security: `websocket-driver` updated to 0.9.2.
 - README describing the project, the way of working, local setup and this changelog.
 
 ### 2026-11-30
