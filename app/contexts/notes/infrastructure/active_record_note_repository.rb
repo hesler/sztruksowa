@@ -11,8 +11,8 @@ module Notes
       to_note(record)
     end
 
-    def update(note, upload: nil, remove_image: false)
-      save(record_for(note.id), note, upload: upload, remove_image: remove_image)
+    def update(note, upload: nil)
+      save(record_for(note.id), note, upload: upload)
     end
 
     def remove(id)
@@ -27,14 +27,14 @@ module Notes
 
     # The file is stored inside the transaction. ActiveStorage on its own uploads
     # after the commit, when the previous image is already gone.
-    def save(record, note, upload:, remove_image: false)
+    def save(record, note, upload:)
       blob = nil
       NoteRecord.transaction(requires_new: true) do
         blob = store(upload) if upload
         record.assign_attributes(title: note.title, body: note.body)
         if blob
           record.image = blob
-        elsif remove_image
+        elsif note.image.nil?
           record.image = nil
         end
         record.save!
@@ -65,7 +65,7 @@ module Notes
       return unless record.image.attached?
 
       blob = record.image.blob
-      ImageAttachment.new(filename: blob.filename.to_s, content_type: blob.content_type, byte_size: blob.byte_size)
+      ImageAttachment.restore(filename: blob.filename.to_s, content_type: blob.content_type, byte_size: blob.byte_size)
     end
   end
 end

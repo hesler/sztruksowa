@@ -47,6 +47,14 @@ RSpec.describe Notes::ActiveRecordNoteRepository do
     expect(blob_of(id).content_type).to eq("image/webp")
   end
 
+  it "loads a note whose image breaks limits that were tightened since" do
+    id = add_with_image.id
+    stub_const("Notes::ImageAttachment::MAX_BYTE_SIZE", 1)
+    stub_const("Notes::ImageAttachment::CONTENT_TYPES", [])
+
+    expect(repository.find(id).image).to have_attributes(filename: "old.png", byte_size: 16)
+  end
+
   describe "an update that fails" do
     let!(:id) { add_with_image.id }
     let!(:old_blob) { blob_of(id) }
@@ -61,7 +69,7 @@ RSpec.describe Notes::ActiveRecordNoteRepository do
     end
 
     it "keeps the old image when the file cannot be stored" do
-      note.rename("Changed")
+      note.revise(title: "Changed", body: note.body)
       allow(ActiveStorage::Blob.service).to receive(:upload).and_raise(Errno::ENOSPC)
 
       expect { repository.update(note, upload: upload("new.png")) }.to raise_error(Errno::ENOSPC)
@@ -101,7 +109,9 @@ RSpec.describe Notes::ActiveRecordNoteRepository do
     end
 
     it "purges a removed file" do
-      repository.update(repository.find(id), remove_image: true)
+      note = repository.find(id)
+      note.remove_image
+      repository.update(note)
 
       expect_purged
     end

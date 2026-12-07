@@ -68,6 +68,37 @@ RSpec.describe Notes::Note do
     end
   end
 
+  describe "text from a browser" do
+    # Browsers submit line breaks as CRLF, which would count twice.
+    it "stores line breaks as LF when creating" do
+      expect(create(body: "#{"a\r\n" * 4_999}ab").body).to eq("#{"a\n" * 4_999}ab")
+    end
+
+    it "stores line breaks as LF when revising" do
+      note = create
+      note.revise(title: "Buy milk", body: "one\r\ntwo\rthree\n")
+
+      expect(note.body).to eq("one\ntwo\nthree\n")
+    end
+
+    # PostgreSQL rejects a NUL byte in text.
+    it "drops NUL bytes when creating" do
+      expect(create(title: "Buy\u0000 milk", body: "2\u0000 liters"))
+        .to have_attributes(title: "Buy milk", body: "2 liters")
+    end
+
+    it "drops NUL bytes when revising" do
+      note = create
+      note.revise(title: "Buy\u0000 oat milk", body: "1\u0000 liter")
+
+      expect(note).to have_attributes(title: "Buy oat milk", body: "1 liter")
+    end
+
+    it "requires a title of more than NUL bytes" do
+      expect(errors_from { create(title: "\u0000 \u0000") }).to eq(title_required)
+    end
+  end
+
   describe ".restore" do
     it "rebuilds a stored note as it is" do
       created_at = Time.now
@@ -79,39 +110,6 @@ RSpec.describe Notes::Note do
 
   it "cannot be built around the rules with new" do
     expect { described_class.new }.to raise_error(NoMethodError)
-  end
-
-  describe "#rename" do
-    it "changes the title, stripped" do
-      note = create
-      note.rename("  Buy oat milk ")
-
-      expect(note.title).to eq("Buy oat milk")
-    end
-
-    it "keeps the old title when the new one is invalid" do
-      note = create
-
-      expect(errors_from { note.rename(" ") }).to eq(title_required)
-      expect(errors_from { note.rename("a" * 121) }).to eq(title_too_long)
-      expect(note.title).to eq("Buy milk")
-    end
-  end
-
-  describe "#rewrite" do
-    it "changes the body" do
-      note = create
-      note.rewrite("1 liter")
-
-      expect(note.body).to eq("1 liter")
-    end
-
-    it "keeps the old body when the new one is too long" do
-      note = create
-
-      expect(errors_from { note.rewrite("a" * 10_001) }).to eq(body_too_long)
-      expect(note.body).to eq("2 liters")
-    end
   end
 
   describe "#revise" do

@@ -50,7 +50,7 @@ RSpec.shared_examples "a note repository" do
     it "returns a copy, so unsaved changes are not stored" do
       id = add(image: image).id
       note = repository.find(id)
-      note.rename("Changed")
+      note.revise(title: "Changed", body: note.body)
       note.remove_image
 
       expect(repository.find(id)).to have_attributes(title: "Buy milk", image: image)
@@ -75,7 +75,7 @@ RSpec.shared_examples "a note repository" do
 
     it "keeps the creation time" do
       created_at = note.created_at
-      note.rename("Later")
+      note.revise(title: "Later", body: note.body)
       repository.update(note)
 
       expect(repository.find(id).created_at).to eq(created_at)
@@ -88,21 +88,14 @@ RSpec.shared_examples "a note repository" do
       expect(repository.find(id).image).to eq(image("new.png"))
     end
 
-    it "prefers an upload over a removal" do
-      note.attach_image(image("new.png"))
-      repository.update(note, upload: upload_for(image("new.png")), remove_image: true)
-
-      expect(repository.find(id).image).to eq(image("new.png"))
-    end
-
-    it "removes the image when asked to" do
+    it "discards the image of a note that no longer has one" do
       note.remove_image
-      repository.update(note, remove_image: true)
+      repository.update(note)
 
       expect(repository.find(id).image).to be_nil
     end
 
-    it "does not touch the image without an upload or a removal" do
+    it "keeps the stored image when the note has one and there is no upload" do
       note.attach_image(image("never-uploaded.png"))
       repository.update(note)
 

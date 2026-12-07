@@ -24,12 +24,6 @@ RSpec.describe Notes::Commands::UpdateNoteHandler do
     expect(update(id: id.to_s).value!).to eq(id)
   end
 
-  it "drops NUL bytes from the title and the body" do
-    update(title: "Buy\u0000 oat milk", body: "1\u0000 liter")
-
-    expect(repository.find(id)).to have_attributes(title: "Buy oat milk", body: "1 liter")
-  end
-
   it "replaces the image" do
     update(image: upload("new.png"))
 
@@ -64,12 +58,6 @@ RSpec.describe Notes::Commands::UpdateNoteHandler do
     update
 
     expect(published).to eq([ Notes::NoteUpdated.new(id: id) ])
-  end
-
-  it "stores line breaks as LF" do
-    update(body: "one\r\ntwo\rthree\n")
-
-    expect(repository.find(id).body).to eq("one\ntwo\nthree\n")
   end
 
   it "reports the text and the image problems together and changes nothing" do

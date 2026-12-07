@@ -6,17 +6,17 @@ module Notes
   #     A fresh copy on every call.
   #   add(note, upload: nil)  -> Note
   #     Stores a new note and returns it with its id and created_at.
-  #   update(note, upload: nil, remove_image: false)
-  #     Stores title and body. The return value is not used.
+  #   update(note, upload: nil)
+  #     Stores title, body and the image state. The return value is not used.
   #   remove(id)
   #     Deletes the note and its image. The return value is not used.
   #
   # find, update and remove raise NoteNotFound for an unknown id.
   #
-  # The stored image changes only through the keyword arguments. +upload+ holds
-  # the file described by note.image and responds to io, filename, content_type
-  # and byte_size; pass it whenever the image is new. +remove_image+ discards
-  # the stored image and is ignored when there is an upload.
+  # +upload+ holds the file described by note.image and responds to io, filename,
+  # content_type and byte_size; pass it whenever the image is new. update stores
+  # the upload when there is one, discards the stored image when note.image is
+  # nil, and otherwise leaves it as it is.
   module NoteRepository
   end
 end

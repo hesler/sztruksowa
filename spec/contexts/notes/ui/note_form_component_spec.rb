@@ -18,6 +18,15 @@ RSpec.describe Notes::NoteFormComponent, type: :component do
         .to eq("image/jpeg,image/png,image/webp,image/gif")
     end
 
+    it "describes the accepted files with the limits of the domain" do
+      stub_const("Notes::ImageAttachment::TYPES_LABEL", "BMP or TIFF")
+      stub_const("Notes::ImageAttachment::MAX_SIZE_LABEL", "7 MB")
+
+      expect(html.at_css("#new_note_image_hint").text.strip).to eq("BMP or TIFF, up to 7 MB.")
+      expect(html.at_css("[data-notes--image-preview-target=warning]").text.strip)
+        .to eq("This file is larger than 7 MB and will be rejected.")
+    end
+
     it "offers neither removing an image nor cancelling" do
       expect(html.css("input[name='note[remove_image]'], a")).to be_empty
     end

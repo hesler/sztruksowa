@@ -8,9 +8,27 @@ class LayerRules
     ActionCable ActionController ActionDispatch ActionMailer ActionView ActiveJob ActiveModel
     ActiveRecord ActiveStorage ApplicationController ApplicationRecord Rails Turbo
   ].freeze
-  PERSISTENCE = %w[ActiveRecord ApplicationRecord].freeze
+  PERSISTENCE = %w[ActiveRecord ActiveStorage ApplicationRecord].freeze
+  DELIVERY = %w[ActionController ActionView ApplicationController Turbo].freeze
 
-  FORBIDDEN_FRAMEWORK = { "domain" => FRAMEWORK, "application" => PERSISTENCE, "ui" => PERSISTENCE }.freeze
+  FORBIDDEN_FRAMEWORK = {
+    "domain" => FRAMEWORK,
+    "application" => PERSISTENCE + DELIVERY,
+    "public" => PERSISTENCE + DELIVERY,
+    "ui" => PERSISTENCE
+  }.freeze
+
+  # The layers of its own context that each layer may use. "registration" is the
+  # context's registration.rb, which wires all of them together.
+  ALLOWED_LAYERS = {
+    "domain" => %w[domain],
+    "application" => %w[application domain],
+    "infrastructure" => %w[infrastructure application domain],
+    # ui may read domain constants and errors (docs/architecture/README.md).
+    "ui" => %w[ui application domain],
+    "public" => %w[public application domain],
+    "registration" => %w[registration domain application infrastructure ui public]
+  }.freeze
 
   # The composition root and the routes wire contexts together.
   WIRING = %w[config/initializers/contexts.rb config/routes.rb].freeze
@@ -25,7 +43,7 @@ class LayerRules
   def violations
     @root.glob("{app,config,db,lib}/**/*.{rb,rake,erb}").sort.flat_map do |file|
       path = file.relative_path_from(@root).to_s
-      context, layer = path.match(%r{\Aapp/contexts/([^/]+)/([^/]+)/})&.captures
+      context, layer = path.match(%r{\Aapp/contexts/([^/]+)/(?:([^/]+)/|(registration)\.rb\z)})&.captures&.compact
 
       references(file, path).filter_map do |reference|
         message = violation(reference, path, context&.camelize, layer)
@@ -46,8 +64,9 @@ class LayerRules
       return if target.layer == "public" || WIRING.include?(path)
 
       "only #{target.context}'s public/ may be used from outside, not #{target.name}"
-    elsif target.layer == "infrastructure" && FORBIDDEN_FRAMEWORK.key?(layer)
-      "#{layer}/ must not use #{target.name}"
+    elsif !ALLOWED_LAYERS.fetch(layer, []).include?(target.layer)
+      source = layer == "registration" ? path : "#{layer}/"
+      "#{source} must not use #{target.name}"
     end
   end
 
@@ -74,7 +93,7 @@ class LayerRules
       layer_root ||= path.split("/").first
       name = "#{context.camelize}::#{path.delete_prefix("#{layer_root}/").delete_suffix(".rb").camelize}"
 
-      [ name, Definition.new(name: name, context: context.camelize, layer: path.split("/").first) ]
+      [ name, Definition.new(name: name, context: context.camelize, layer: path.split("/").first.delete_suffix(".rb")) ]
     end
   end
 

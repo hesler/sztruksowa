@@ -65,7 +65,11 @@ RSpec.describe ContextLayout do
     end
 
     it "namespaces the layer directories of the notes context as Notes" do
-      expect(roots[Rails.root.join("app/contexts/notes/public").to_s]).to eq(Notes)
+      directories = %w[
+        domain domain/events application application/read_models infrastructure ui ui/controllers ui/components
+      ].map { |layer| Rails.root.join("app/contexts/notes", layer).to_s }
+
+      expect(roots.slice(*directories)).to eq(directories.index_with(Notes))
     end
   end
 end

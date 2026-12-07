@@ -13,15 +13,16 @@ module Notes
         note = @repository.find(command.id)
         errors = {}
         image = collect_errors(errors) { command.image&.to_attachment }
-        collect_errors(errors) { note.revise(title: clean_text(command.title), body: clean_text(command.body)) }
+        collect_errors(errors) { note.revise(title: command.title, body: command.body) }
         return Shared::Result.failure(errors) if errors.any?
 
+        # A new image wins over a request to remove the old one.
         if image
           note.attach_image(image)
         elsif command.remove_image
           note.remove_image
         end
-        @repository.update(note, upload: command.image, remove_image: command.remove_image)
+        @repository.update(note, upload: command.image)
         @events.publish(NoteUpdated.new(id: note.id))
         Shared::Result.success(note.id)
       end

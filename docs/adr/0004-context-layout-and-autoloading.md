@@ -13,6 +13,7 @@ ADR 0001 fixes the layers of a context but not how Rails loads them. We want sho
 ```
 app/contexts/<context>/
   package.yml
+  registration.rb         # wiring of the context (ADR 0005)
   public/                 # what other contexts may call
   domain/                 # and domain/events/
   application/            # commands/, queries/, read_models/, event handlers

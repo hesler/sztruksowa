@@ -15,13 +15,9 @@ class InMemoryNoteRepository
     find(@last_id)
   end
 
-  def update(note, upload: nil, remove_image: false)
+  def update(note, upload: nil)
     current = stored(note.id)
-    image = if upload
-      note.image
-    elsif !remove_image
-      current.image
-    end
+    image = upload ? note.image : note.image && current.image
     @notes[note.id] = copy(note, image: image, created_at: current.created_at)
   end
 

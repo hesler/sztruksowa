@@ -5,7 +5,8 @@
 | What | Where | Notes |
 |---|---|---|
 | Domain | `spec/contexts/<context>/domain/` | No database, no Rails (`require "spec_helper"` and `require "support/domain"`), fastest |
-| Handlers and queries | `spec/contexts/<context>/application/` | With the database, through repositories |
+| Command handlers | `spec/contexts/<context>/application/` | Against an in-memory implementation of the port |
+| Repositories and query handlers | `spec/contexts/<context>/infrastructure/` | With the database |
 | Components | `spec/components/` or `spec/contexts/<context>/ui/` | `render_inline` |
 | Request | `spec/requests/` | Controller + Turbo/HTML, no browser |
 | E2E | `e2e/` | Playwright, critical paths only |

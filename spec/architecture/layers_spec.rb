@@ -50,6 +50,68 @@ RSpec.describe LayerRules do
       end
     end
 
+    %w[ActiveStorage::Blob].each do |constant|
+      %w[application/commands ui/controllers public].each do |directory|
+        it "rejects #{constant} in #{directory}/" do
+          write "app/contexts/orders/#{directory}/thing.rb", in_orders(constant)
+
+          expect(violations)
+            .to eq([ "app/contexts/orders/#{directory}/thing.rb:3: #{directory.split("/").first}/ must not use #{constant}" ])
+        end
+      end
+    end
+
+    %w[Turbo::StreamsChannel ActionView::Base ActionController::Base ::ApplicationController].each do |constant|
+      it "rejects #{constant} in application/ and allows it in ui/" do
+        write "app/contexts/orders/application/thing.rb", in_orders(constant)
+        write "app/contexts/orders/ui/thing_page.rb", in_orders(constant)
+
+        expect(violations)
+          .to eq([ "app/contexts/orders/application/thing.rb:3: application/ must not use #{constant.delete_prefix("::")}" ])
+      end
+    end
+
+    # One constant per layer, and which layers may refer to it.
+    {
+      "Order" => [ "domain/order", %w[domain application infrastructure ui public registration] ],
+      "PlaceOrder" => [ "application/place_order", %w[application infrastructure ui public registration] ],
+      "OrderRecord" => [ "infrastructure/order_record", %w[infrastructure registration] ],
+      "OrderPage" => [ "ui/order_page", %w[ui registration] ],
+      "OrdersApi" => [ "public/orders_api", %w[public registration] ]
+    }.each do |constant, (definition, allowed)|
+      %w[domain application infrastructure ui public registration].each do |source|
+        verdict = allowed.include?(source) ? "allows" : "rejects"
+
+        it "#{verdict} a use of #{definition} from #{source}" do
+          write "app/contexts/orders/#{definition}.rb", "module Orders\n  class #{constant}; end\nend\n"
+          path = "app/contexts/orders/#{source == "registration" ? "registration" : "#{source}/thing"}.rb"
+          write path, in_orders("#{constant}.new")
+
+          label = source == "registration" ? path : "#{source}/"
+          expected = allowed.include?(source) ? [] : [ "#{path}:3: #{label} must not use Orders::#{constant}" ]
+          expect(violations).to eq(expected)
+        end
+      end
+    end
+
+    it "rejects another context's internals in a registration unit" do
+      write "app/contexts/billing/registration.rb", "module Billing\n  Orders::OrderPlaced\nend\n"
+
+      expect(violations).to eq([
+        "app/contexts/billing/registration.rb:2: only Orders's public/ may be used from outside, not Orders::OrderPlaced"
+      ])
+    end
+
+    it "lets only the composition root use a registration unit" do
+      write "app/contexts/orders/registration.rb", "module Orders\n  module Registration; end\nend\n"
+      write "config/initializers/contexts.rb", "Orders::Registration\n"
+      write "app/contexts/orders/ui/thing.rb", in_orders("Registration")
+      write "app/controllers/thing.rb", "Orders::Registration\n"
+
+      expect(violations.map { |violation| violation[/\A[^:]+/] })
+        .to eq(%w[app/contexts/orders/ui/thing.rb app/controllers/thing.rb])
+    end
+
     %w[domain application ui/components].each do |directory|
       it "rejects infrastructure classes in #{directory}/" do
         write "app/contexts/orders/#{directory}/thing.rb", in_orders("OrderRecord.all")

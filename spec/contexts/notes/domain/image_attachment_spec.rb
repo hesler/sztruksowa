@@ -42,6 +42,25 @@ RSpec.describe Notes::ImageAttachment do
     expect(errors_for(content_type: "text/plain", byte_size: limit + 1)[:image].size).to eq(2)
   end
 
+  it "names the limits in words, for messages and forms" do
+    expect(described_class::TYPES_LABEL).to eq("JPEG, PNG, WebP or GIF")
+    expect(described_class::MAX_SIZE_LABEL).to eq("5 MB")
+    expect(described_class::TYPE_NAMES.keys).to eq(described_class::CONTENT_TYPES)
+  end
+
+  describe ".restore" do
+    it "rebuilds a stored image without validating it again" do
+      restored = described_class.restore(filename: "old.bmp", content_type: "image/bmp", byte_size: limit + 1)
+
+      expect(restored.to_h).to eq(filename: "old.bmp", content_type: "image/bmp", byte_size: limit + 1)
+      expect(restored).to be_frozen
+    end
+
+    it "equals an image built with the same attributes" do
+      expect(described_class.restore(**attachment.to_h)).to eq(attachment)
+    end
+  end
+
   it "cannot be copied into an invalid state" do
     expect { attachment.with(content_type: "text/plain") }.to raise_error(Notes::InvalidNote)
   end

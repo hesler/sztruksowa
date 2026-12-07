@@ -11,7 +11,7 @@
         class="space-y-2">
       <%= render Shared::FormFieldComponent.new(
         form: form, attribute: :image, label: "Image", as: :file_field, errors: errors_for(:image),
-        hint: "JPEG, PNG, WebP or GIF, up to 5 MB.", accept: Notes::ImageAttachment::CONTENT_TYPES.join(","),
+        hint: "#{Notes::ImageAttachment::TYPES_LABEL}, up to #{Notes::ImageAttachment::MAX_SIZE_LABEL}.", accept: Notes::ImageAttachment::CONTENT_TYPES.join(","),
         data: { "notes--image-preview-target": "input", action: "notes--image-preview#show" }
       ) %>
       <div data-notes--image-preview-target="preview" class="space-y-1" hidden>
@@ -19,7 +19,7 @@
         <p data-notes--image-preview-target="filename" class="text-sm text-muted wrap-anywhere"></p>
       </div>
       <p data-notes--image-preview-target="warning" role="alert" class="text-sm text-danger" hidden>
-        This file is larger than 5 MB and will be rejected.
+        This file is larger than <%= Notes::ImageAttachment::MAX_SIZE_LABEL %> and will be rejected.
       </p>
     </div>
 

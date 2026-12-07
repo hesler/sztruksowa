@@ -2,7 +2,7 @@
 
 A Rails application built as a modular monolith with DDD, CQRS and SOLID, developed together with AI agents from written specifications. It runs locally only.
 
-**Status:** foundation stage. The skeleton, rules and delivery pipeline are in place, but there are no user-facing features yet. The first one, a small `notes` pilot that exercises every layer once, is being planned in [PR #7](https://github.com/hesler/sztruksowa/pull/7).
+**Status:** early stage. The first feature, a small `notes` pilot that exercises every layer once, is in place: notes with an optional image can be created, edited and deleted, and open lists update live. Its [specification](openspec/changes/add-notes-with-image/) also plans end-to-end tests, which are still to come.
 
 ## Stack
 
@@ -67,7 +67,7 @@ Later, starting the server (Rails and the Tailwind watcher) is enough:
 bin/dev
 ```
 
-The app listens on <http://localhost:3000>. There is no home page of its own yet; `/up` is the health check.
+The app listens on <http://localhost:3000>. The home page is the list of notes; `/up` is the health check.
 
 ### Checks and tests
 
@@ -115,6 +115,9 @@ Notable changes, newest first. Add an entry in the pull request that makes the c
 
 ### Unreleased
 
+- Notes: create, edit and delete short notes with an optional image (JPEG, PNG, WebP or GIF, up to 5 MB), listed on the home page and updated live in open tabs. Active Storage direct uploads are turned off.
+- Context foundations: autoloading and view paths for `app/contexts/`, command, query and event buses, per-context registration, and an architecture spec for the layer rules.
+- Decision records: context layout ([ADR 0004](docs/adr/0004-context-layout-and-autoloading.md)), buses and composition root ([ADR 0005](docs/adr/0005-buses-result-and-composition-root.md)), Stimulus controllers in contexts ([ADR 0006](docs/adr/0006-context-stimulus-controllers.md)).
 - Delivery through GitLab merge requests by default (`glab`), with a GitLab CI pipeline running `bin/ci`.
 - Security: `websocket-driver` updated to 0.9.2.
 - README describing the project, the way of working, local setup and this changelog.

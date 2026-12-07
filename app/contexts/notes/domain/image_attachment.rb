@@ -1,19 +1,37 @@
 module Notes
   # Describes the image of a note; the bytes travel separately. The content type
   # must be the one detected from the file content, not the one the client claims.
+  # Build new images with .new and stored ones with .restore.
   ImageAttachment = Data.define(:filename, :content_type, :byte_size) do
-    def initialize(filename:, content_type:, byte_size:)
-      errors = []
-      unless self.class::CONTENT_TYPES.include?(content_type)
-        errors << "must be a JPEG, PNG, WebP or GIF image"
-      end
-      errors << "is too large (maximum is 5 MB)" if byte_size > self.class::MAX_BYTE_SIZE
-      raise InvalidNote.new(errors: { image: errors }) if errors.any?
+    # For repositories only: rebuilds a stored image without validating it again,
+    # so that tightening the limits does not make old notes unloadable.
+    def self.restore(filename:, content_type:, byte_size:)
+      new(filename: filename, content_type: content_type, byte_size: byte_size, validate: false)
+    end
 
-      super
+    def initialize(filename:, content_type:, byte_size:, validate: true)
+      if validate
+        errors = []
+        unless self.class::CONTENT_TYPES.include?(content_type)
+          errors << "must be a #{self.class::TYPES_LABEL} image"
+        end
+        if byte_size > self.class::MAX_BYTE_SIZE
+          errors << "is too large (maximum is #{self.class::MAX_SIZE_LABEL})"
+        end
+        raise InvalidNote.new(errors: { image: errors }) if errors.any?
+      end
+
+      super(filename: filename, content_type: content_type, byte_size: byte_size)
     end
   end
 
-  ImageAttachment::CONTENT_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
+  # The accepted content types, with the names people know them by.
+  ImageAttachment::TYPE_NAMES = {
+    "image/jpeg" => "JPEG", "image/png" => "PNG", "image/webp" => "WebP", "image/gif" => "GIF"
+  }.freeze
+  ImageAttachment::CONTENT_TYPES = ImageAttachment::TYPE_NAMES.keys.freeze
   ImageAttachment::MAX_BYTE_SIZE = 5 * 1024 * 1024
+  ImageAttachment::TYPES_LABEL =
+    "#{ImageAttachment::TYPE_NAMES.values[0...-1].join(", ")} or #{ImageAttachment::TYPE_NAMES.values.last}".freeze
+  ImageAttachment::MAX_SIZE_LABEL = "#{ImageAttachment::MAX_BYTE_SIZE / (1024 * 1024)} MB".freeze
 end

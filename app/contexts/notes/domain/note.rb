@@ -30,19 +30,11 @@ module Notes
       @created_at = created_at
     end
 
-    def rename(title)
-      revise(title: title, body: body)
-    end
-
-    def rewrite(body)
-      revise(title: title, body: body)
-    end
-
     # Changes title and body together, reporting every problem. Nothing changes
     # unless both are valid.
     def revise(title:, body:)
-      title = title.to_s.gsub(SURROUNDING_SPACE, "")
-      body = body.to_s
+      title = normalize(title).gsub(SURROUNDING_SPACE, "")
+      body = normalize(body)
       errors = { title: title_errors(title), body: body_errors(body) }.reject { |_, messages| messages.empty? }
       raise InvalidNote.new(errors: errors) if errors.any?
 
@@ -59,6 +51,12 @@ module Notes
     end
 
     private
+
+    # Browsers submit line breaks as CRLF, which would count twice toward the
+    # body limit. NUL bytes are dropped because the database cannot store them.
+    def normalize(text)
+      text.to_s.delete("\u0000").gsub(/\r\n?/, "\n")
+    end
 
     def title_errors(title)
       return [ "is required" ] if title.empty?
