@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { promisify } from "node:util";
 import { test as base, type Locator, type Page } from "@playwright/test";
+import { E2E_ENV } from "./env";
 
 const APP_ROOT = path.resolve(__dirname, "../..");
 
@@ -10,7 +11,7 @@ const APP_ROOT = path.resolve(__dirname, "../..");
 async function runner(script: string, ...args: string[]) {
   await promisify(execFile)("bin/rails", ["runner", script, ...args], {
     cwd: APP_ROOT,
-    env: { ...process.env, RAILS_ENV: "test" },
+    env: { ...process.env, ...E2E_ENV },
   });
 }
 

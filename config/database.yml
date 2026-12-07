@@ -54,9 +54,11 @@ development:
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
+# The Playwright server runs in the test environment too, but gets its own
+# database, so rows left by a failed E2E run never reach RSpec (see docs/testing.md).
 test:
   <<: *default
-  database: sztruksowa_test
+  database: <%= ENV["E2E_SERVER"] == "1" ? "sztruksowa_e2e" : "sztruksowa_test" %>
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
