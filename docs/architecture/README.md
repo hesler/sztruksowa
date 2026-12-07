@@ -62,4 +62,9 @@ Controllers return HTML or a Turbo Stream. Turbo broadcasts that update multiple
 
 ## Enforcement
 
-`bin/packwerk check` runs in CI and checks dependencies between packages. It does not check privacy (`public/`) or layers. Architecture rules that can be checked automatically go into Packwerk or specs; the rest is covered by review (the `review-architecture` agent).
+Two checks run in CI:
+
+- `bin/packwerk check`: packages use only the dependencies they declare. It does not check privacy (`public/`) or layers.
+- `spec/architecture/layers_spec.rb`: code outside a context uses only its `public/` constants (the composition root and routes excepted); `domain/` uses no Rails; `application/` and `ui/` use no ActiveRecord; none of the three uses `infrastructure` classes.
+
+Architecture rules that can be checked automatically go into Packwerk or specs; the rest is covered by review (the `review-architecture` agent).

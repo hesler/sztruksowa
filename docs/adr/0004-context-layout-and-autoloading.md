@@ -41,7 +41,7 @@ We do not use Zeitwerk's `collapse`. It yields the same names, but Packwerk buil
 
 - Packwerk packages: the root, `app/shared` and one per context. Each context sets `enforce_dependencies` and depends on `app/shared` and on the root (for the Rails base classes). Another context is added to that list only when its `public/` API is used.
 - Packwerk 3 checks dependencies only. Privacy ("other contexts use `public/` only") moved to the `packwerk-extensions` gem, which we do not add.
-- Layer rules, and the privacy rule, are not visible to Packwerk. They are covered by an architecture spec (`spec/architecture/`, added with the first domain code) and by review.
+- Layer rules, and the privacy rule, are not visible to Packwerk. They are covered by an architecture spec (`spec/architecture/layers_spec.rb`) and by review.
 
 ## Consequences
 

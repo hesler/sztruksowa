@@ -13,10 +13,10 @@ Each task is delivered test-first and leaves `bin/ci` green.
 
 ## 2. Domain
 
-- [ ] 2.1 Add value object `Notes::ImageAttachment` with allowed types (JPEG, PNG, WebP, GIF) and the 5 MB inclusive limit; verify unit specs (no Rails, `require "spec_helper"`) for each type, an unsupported type, 5 MB accepted and 5 MB + 1 byte rejected
-- [ ] 2.2 Add aggregate `Notes::Note` with `create`, `rename`, `rewrite`, `attach_image`, `remove_image`, title stripping and the 120/10000 limits, raising `Notes::InvalidNote` with an errors hash; verify unit specs for blank title, 120 vs 121 characters, whitespace stripping, long body and image replacement
-- [ ] 2.3 Add domain events `NoteCreated`, `NoteUpdated`, `NoteDeleted`, the `Notes::NoteNotFound` error and the `Notes::NoteRepository` port documented as a duck type; verify with a shared RSpec contract example (`it_behaves_like "a note repository"`) exercised against an in-memory implementation used by later handler specs
-- [ ] 2.4 Add the architecture spec (`spec/architecture/layers_spec.rb`) forbidding Rails, ActiveRecord, ActiveStorage and Turbo constants in `domain/`, ActiveRecord in `application/` and `ui/`, and `infrastructure` references from `ui/`, and references from outside a context to anything but its `public/` constants (composition root and routes excepted); verify it passes and that a deliberately added forbidden reference makes it fail (then remove it)
+- [x] 2.1 Add value object `Notes::ImageAttachment` with allowed types (JPEG, PNG, WebP, GIF) and the 5 MB inclusive limit; verify unit specs (no Rails, `require "spec_helper"`) for each type, an unsupported type, 5 MB accepted and 5 MB + 1 byte rejected
+- [x] 2.2 Add aggregate `Notes::Note` with `create`, `rename`, `rewrite`, `attach_image`, `remove_image`, title stripping and the 120/10000 limits, raising `Notes::InvalidNote` with an errors hash; verify unit specs for blank title, 120 vs 121 characters, whitespace stripping, long body and image replacement
+- [x] 2.3 Add domain events `NoteCreated`, `NoteUpdated`, `NoteDeleted`, the `Notes::NoteNotFound` error and the `Notes::NoteRepository` port documented as a duck type; verify with a shared RSpec contract example (`it_behaves_like "a note repository"`) exercised against an in-memory implementation used by later handler specs
+- [x] 2.4 Add the architecture spec (`spec/architecture/layers_spec.rb`) forbidding Rails, ActiveRecord, ActiveStorage and Turbo constants in `domain/`, ActiveRecord in `application/` and `ui/`, and `infrastructure` references from `domain/`, `application/` and `ui/`, and references from outside a context to anything but its `public/` constants (composition root and routes excepted); verify it passes and that a deliberately added forbidden reference makes it fail (then remove it)
 
 ## 3. Application and persistence
 

@@ -37,7 +37,7 @@ ui  -->  application  -->  domain  <--  infrastructure
 
 - `domain` holds the business rules and knows nothing about Rails or Active Record.
 - `application` holds commands (change state) and queries (read only).
-- Contexts talk through their public API or domain events. Packwerk enforces the boundaries.
+- Contexts talk through their public API or domain events. Packwerk enforces the declared dependencies between packages, and an architecture spec enforces the `public/` API and the layer rules.
 
 ## Running it locally
 

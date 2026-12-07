@@ -4,7 +4,7 @@
 
 | What | Where | Notes |
 |---|---|---|
-| Domain | `spec/contexts/<context>/domain/` | No database, no Rails (`require "spec_helper"`), fastest |
+| Domain | `spec/contexts/<context>/domain/` | No database, no Rails (`require "spec_helper"` and `require "support/domain"`), fastest |
 | Handlers and queries | `spec/contexts/<context>/application/` | With the database, through repositories |
 | Components | `spec/components/` or `spec/contexts/<context>/ui/` | `render_inline` |
 | Request | `spec/requests/` | Controller + Turbo/HTML, no browser |

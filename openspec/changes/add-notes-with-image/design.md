@@ -51,9 +51,9 @@ Alternatives considered: a DI container gem or dry-rb (rejected, ADR 0001: no fr
 
 ### D3. Domain model
 
-- Aggregate `Notes::Note` with `id` (assigned by the repository on first save), `title`, `body`, `image` (optional `Notes::ImageAttachment`), `created_at`. Factory `Note.create(title:, body:, image:)` and behaviors `rename`, `rewrite`, `attach_image`, `remove_image` enforce the invariants: title stripped, 1-120 chars; body at most 10000 chars. Violations raise `Notes::InvalidNote` carrying an errors hash; handlers translate that into `Result.failure`.
+- Aggregate `Notes::Note` with `id` (assigned by the repository on first save), `title`, `body`, `image` (optional `Notes::ImageAttachment`), `created_at`. Factory `Note.create(title:, body:, image:)` and behaviors `rename`, `rewrite`, `revise(title:, body:)`, `attach_image`, `remove_image` enforce the invariants (`revise` changes both texts at once, so an edit reports every problem, as creating does; `Note.restore` rebuilds a stored note for repositories, and `new` is private): title stripped, 1-120 chars; body at most 10000 chars. Violations raise `Notes::InvalidNote` carrying an errors hash; handlers translate that into `Result.failure`.
 - Value object `Notes::ImageAttachment(filename, content_type, byte_size)` enforces: content type in {image/jpeg, image/png, image/webp, image/gif}, size at most 5 MB (`5 * 1024 * 1024`, inclusive). It describes the file; the bytes travel separately (D4).
-- Port `Notes::NoteRepository`: `find(id)` (raises `Notes::NoteNotFound`), `add(note, upload:)`, `update(note, upload:, remove_image:)`, `remove(id)`. Documented as a duck type with a shared RSpec contract example both the real and an in-memory implementation pass.
+- Port `Notes::NoteRepository`: `find(id)`, `add(note, upload:)` (returns the stored note with its `id` and `created_at`), `update(note, upload:, remove_image:)`, `remove(id)`; `find`, `update` and `remove` raise `Notes::NoteNotFound` for an unknown id. The stored image changes only through `upload:` (which wins over `remove_image:`) or `remove_image:`. Documented as a duck type with a shared RSpec contract example both the real and an in-memory implementation pass.
 
 The domain files use no Rails and no ActiveRecord. The content type is the sniffed type (D4), so "wrong extension" is rejected by data supplied to the domain, not by guessing in the aggregate.
 
@@ -77,7 +77,7 @@ The domain files use no Rails and no ActiveRecord. The content type is the sniff
 ### D6. Enforcement of layer rules
 
 - Packwerk: package for the root plus `app/contexts/notes` (`enforce_dependencies`; depends on `app/shared` and, for the Rails base classes, on the root); `app/shared` is a package every context may depend on. Packwerk 3 has no privacy check (it moved to the `packwerk-extensions` gem, which we do not add), so `public/` as the only entry point is checked by the architecture spec below.
-- Packwerk checks packages, not layers (D1). A plain RSpec "architecture" spec scans files by directory: no `ActiveRecord`, `ActionController`, `Rails`, `ActiveStorage`, `ApplicationRecord`, or `Turbo` constants in `domain/`; no `ActiveRecord` or `ApplicationRecord` in `application/`, `ui/`; `ui/` does not reference `infrastructure` classes; code outside a context references only its `public/` constants (the composition root and routes excepted). It runs in `bin/ci`.
+- Packwerk checks packages, not layers (D1). A plain RSpec "architecture" spec parses Ruby files and templates (Prism, so comments and strings do not count) and checks by directory: no Rails framework constants (`Rails`, `ActiveRecord`, `ActiveStorage`, `ActionController`, `ApplicationRecord`, `Turbo` and the like) in `domain/`; no `ActiveRecord` or `ApplicationRecord` in `application/`, `ui/`; `domain/`, `application/` and `ui/` do not reference `infrastructure` classes (otherwise an AR model would slip past the previous rule); code outside a context references only its `public/` constants (the composition root and routes excepted). A constant named in a string (`constantize`, `class_name:`) goes unnoticed. It runs in `bin/ci`.
 
 ### Where the ADRs go
 
