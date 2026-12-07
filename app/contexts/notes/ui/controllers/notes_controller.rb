@@ -31,7 +31,7 @@ module Notes
         stream_or_redirect
       else
         @form = NoteFormComponent.new(**input.slice(:title, :body), errors: result.errors)
-        render :new, status: :unprocessable_content
+        render :new, status: :unprocessable_content, formats: :html
       end
     end
 
@@ -48,7 +48,7 @@ module Notes
           note_id: @note.id, **input.slice(:title, :body), errors: result.errors,
           image_url_params: @note.image_url_params, remove_image: command.remove_image
         )
-        render :edit, status: :unprocessable_content
+        render :edit, status: :unprocessable_content, formats: :html
       end
     end
 

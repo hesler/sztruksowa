@@ -6,6 +6,7 @@ RSpec.describe "Notes", type: :request do
   include ActiveJob::TestHelper
 
   let(:turbo) { { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" } }
+  let(:turbo_only) { { "Accept" => "text/vnd.turbo-stream.html" } }
   let(:page) { Nokogiri::HTML5(response.body) }
 
   def create_note(title: "Buy milk", body: "2 liters", image: nil)
@@ -171,6 +172,15 @@ RSpec.describe "Notes", type: :request do
       expect(notes).to be_empty
     end
 
+    it "shows the form to a client that accepts only Turbo Streams" do
+      submit(headers: turbo_only, title: " ")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.media_type).to eq("text/html")
+      expect(page.at_css("turbo-frame#new_note form")).to be_present
+      expect(error_messages).to eq([ "Title is required" ])
+    end
+
     it "explains that the title is too long" do
       submit(title: "a" * 121)
 
@@ -301,6 +311,15 @@ RSpec.describe "Notes", type: :request do
       expect(page.at_css("turbo-frame#note_#{id} #note_#{id}_note_title_error").text.strip).to eq("Title is required")
       expect(page.at_css("textarea").text.strip).to eq("1 liter")
       expect(note(id).title).to eq("Buy milk")
+    end
+
+    it "shows the form to a client that accepts only Turbo Streams when the edit fails" do
+      submit(headers: turbo_only, title: "")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.media_type).to eq("text/html")
+      expect(page.at_css("turbo-frame#note_#{id} form")).to be_present
+      expect(error_messages).to eq([ "Title is required" ])
     end
 
     it "replaces the image" do

@@ -2,7 +2,7 @@
 
 A Rails application built as a modular monolith with DDD, CQRS and SOLID, developed together with AI agents from written specifications. It runs locally only.
 
-**Status:** early stage. The first feature, a small `notes` pilot that exercises every layer once, is in place: notes with an optional image can be created, edited and deleted, and open lists update live. Its specification, kept in [`openspec/`](openspec/), also plans end-to-end tests, which are still to come.
+**Status:** early stage. The first feature, a small `notes` pilot that exercises every layer once, is in place: notes with an optional image can be created, edited and deleted, and open lists update live. Its specification is kept in [`openspec/`](openspec/), and Playwright tests cover its browser paths.
 
 ## Stack
 
@@ -89,11 +89,7 @@ nvm use
 (cd e2e && npm install && npm run install:browsers)
 ```
 
-```bash
-RAILS_ENV=test bin/rails db:prepare
-```
-
-Run them:
+Run them (PostgreSQL must be running; the run prepares its own `sztruksowa_e2e` database):
 
 ```bash
 (cd e2e && npm test)
@@ -116,6 +112,7 @@ Notable changes, newest first. Add an entry in the pull request that makes the c
 ### Unreleased
 
 - Notes: create, edit and delete short notes with an optional image (JPEG, PNG, WebP or GIF, up to 5 MB), listed on the home page and updated live in open tabs. Active Storage direct uploads are turned off.
+- End-to-end tests for notes (Playwright), run against their own database, `sztruksowa_e2e`. The run stops if `DATABASE_URL` points it at another database.
 - Context foundations: autoloading and view paths for `app/contexts/`, command, query and event buses, per-context registration, and an architecture spec for the layer rules.
 - Decision records: context layout ([ADR 0004](docs/adr/0004-context-layout-and-autoloading.md)), buses and composition root ([ADR 0005](docs/adr/0005-buses-result-and-composition-root.md)), Stimulus controllers in contexts ([ADR 0006](docs/adr/0006-context-stimulus-controllers.md)).
 - Delivery through GitLab merge requests by default (`glab`), with a GitLab CI pipeline running `bin/ci`.

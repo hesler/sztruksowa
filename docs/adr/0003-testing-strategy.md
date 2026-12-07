@@ -29,6 +29,8 @@ Besides the `/up` smoke test, `e2e/tests/notes.spec.ts` covers the notes paths t
 - cancelling an edit;
 - the preview of a chosen image and the warning for a file over 5 MB.
 
+Cancelling an edit and the image preview with its 5 MB warning count as paths worth an E2E test because these tests are the only automated coverage of that client-side behaviour.
+
 ### How the E2E server differs
 
 Playwright starts its own server with `RAILS_ENV=test` and `E2E_SERVER=1` on port 3101. Unlike RSpec, it uses the database `sztruksowa_e2e` and the `async` Action Cable adapter. Playwright prepares that database and builds the CSS before starting the server. Jobs are still not run, CSRF protection is still off and uploads still go to `tmp/storage`.

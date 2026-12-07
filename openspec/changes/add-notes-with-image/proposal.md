@@ -11,7 +11,7 @@ The delivery pipeline (OpenSpec → implementer → parallel reviewers → local
 - Establish reusable foundations in `app/shared/`: command bus, query bus, event bus and a result type.
 - Establish the layout for a context: layer directories, how controllers, views, ViewComponents and Stimulus controllers are loaded from inside a context, and the wiring: a registration unit per context that connects its handlers to repositories and the buses, and the composition root that calls these units.
 - Record these decisions as ADRs 0004-0006 and fill in the reference parts of `docs/ui-guide.md`.
-- Add one Playwright E2E test for the critical path (create a note with an image).
+- Add Playwright E2E tests for the notes paths that need a browser: creating a note with an image, editing and deleting it; another open tab following those changes; cancelling an edit; the image preview and the warning for a file over 5 MB.
 
 ## Capabilities
 

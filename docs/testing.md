@@ -37,7 +37,7 @@ The `spec/` structure mirrors `app/`.
 The server runs with `RAILS_ENV=test`. The Playwright config adjusts what would break a browser flow or leak into RSpec. `E2E_SERVER=1` (set in `e2e/support/env.ts` for the server and for every `bin/rails runner` call) selects:
 
 - Action Cable: the `async` adapter, so live updates reach other tabs. RSpec runs without the variable and keeps the `test` adapter.
-- Database: `sztruksowa_e2e` instead of RSpec's `sztruksowa_test`, so rows left by a failed E2E run cannot break `bin/ci`. A `DATABASE_URL` that names a database overrides both, so leave the name out of it.
+- Database: `sztruksowa_e2e` instead of RSpec's `sztruksowa_test`, so rows left by a failed E2E run cannot break `bin/ci`. A `DATABASE_URL` that names a database overrides both, so leave the name out of it. The E2E server and `bin/rails` commands with `E2E_SERVER=1` refuse to boot if that would point them at another database (`config/initializers/e2e_database_guard.rb`).
 
 Before starting the server, Playwright also runs:
 
