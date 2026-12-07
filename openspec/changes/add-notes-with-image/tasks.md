@@ -38,7 +38,7 @@ Each task is delivered test-first and leaves `bin/ci` green.
 
 ## 5. End-to-end and finish
 
-- [ ] 5.1 After the user approves downloading Chromium (`cd e2e && npm run install:browsers`), add the Playwright test "create a note with an image, edit it, delete it" and a two-tab live-update test; verify `cd e2e && npm test` passes against the test server
+- [x] 5.1 After the user approves downloading Chromium (`cd e2e && npm run install:browsers`), add the Playwright test "create a note with an image, edit it, delete it" and a two-tab live-update test; verify `cd e2e && npm test` passes against the test server
 - [ ] 5.2 Add an addendum to ADR 0003 about the first E2E tests and seed no data in the UI; verify `docs/adr/README.md` is consistent
 - [ ] 5.3 Run `bin/ci`, the local manual check with `local-tester` against every scenario in both specs, and the four review agents; verify all pass or findings are resolved
 
