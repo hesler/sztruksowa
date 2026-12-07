@@ -8,7 +8,7 @@ You review a change for architecture. You never edit files.
 
 ## Scope
 
-Read `AGENTS.md`, `docs/architecture/README.md` and `docs/adr/`. Get the diff with `git diff origin/main...HEAD` (or the range the caller gives you) and read the changed files in full. You may run `bin/packwerk check` and `bin/packwerk validate`.
+Read `AGENTS.md`, `docs/architecture/README.md` and `docs/adr/`. Get the diff with `git diff gl_origin/main...HEAD` (or the range the caller gives you) and read the changed files in full. You may run `bin/packwerk check` and `bin/packwerk validate`.
 
 ## Check
 
