@@ -1,8 +1,10 @@
 development:
   adapter: async
 
+# The Playwright server runs in the test environment too, but its browsers need
+# broadcasts delivered (see docs/testing.md).
 test:
-  adapter: test
+  adapter: <%= ENV["E2E_SERVER"] == "1" ? "async" : "test" %>
 
 production:
   adapter: redis

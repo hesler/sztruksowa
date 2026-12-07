@@ -15,8 +15,11 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Rails test server. Prepare the test database first: RAILS_ENV=test bin/rails db:prepare
   webServer: {
-    command: `RAILS_ENV=test bin/rails server -b 127.0.0.1 -p ${PORT}`,
+    // The built CSS is not in git and `rails server` does not build it.
+    command: `bin/rails tailwindcss:build && bin/rails server -b 127.0.0.1 -p ${PORT}`,
     cwd: "..",
+    // E2E_SERVER makes Action Cable deliver broadcasts (config/cable.yml).
+    env: { RAILS_ENV: "test", E2E_SERVER: "1" },
     url: `http://127.0.0.1:${PORT}/up`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
