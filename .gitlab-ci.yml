@@ -1,0 +1,28 @@
+# GitLab counterpart of .github/workflows/ci.yml; keep the two in step.
+# Runs for merge requests and pushes to the default branch.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+ci:
+  # Keep the version equal to .ruby-version (GitLab cannot read it from the file).
+  image: ruby:3.4.13
+  services:
+    - postgres:17
+  variables:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DATABASE_URL: postgres://postgres:postgres@postgres:5432
+    RAILS_ENV: test
+    BUNDLE_PATH: vendor/bundle
+    LANG: C.UTF-8
+  cache:
+    key:
+      files:
+        - Gemfile.lock
+    paths:
+      - vendor/bundle
+  script:
+    # Single source of truth: the same steps run locally via bin/ci (see config/ci.rb)
+    - bin/ci

@@ -23,7 +23,7 @@ Behavior is described with [OpenSpec](openspec/) before any code is written. The
 2. **Implement:** task by task, test-first.
 3. **Verify:** `bin/ci` must pass.
 4. **Review:** read-only agents check consistency, security, architecture and performance.
-5. **Pull request:** merged only after green CI and an explicit decision by the author.
+5. **Merge request:** opened on GitLab (GitHub on request) and merged only after green CI and an explicit decision by the author.
 
 The `/deliver <change>` command in Claude Code orchestrates steps 2-5 for an already proposed change. See [the command](.claude/commands/deliver.md) and the [agent definitions](.claude/agents/).
 
@@ -115,6 +115,7 @@ Notable changes, newest first. Add an entry in the pull request that makes the c
 
 ### Unreleased
 
+- Delivery through GitLab merge requests by default (`glab`), with a GitLab CI pipeline running `bin/ci`.
 - README describing the project, the way of working, local setup and this changelog.
 
 ### 2026-11-30

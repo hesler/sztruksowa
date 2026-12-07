@@ -8,7 +8,7 @@ You review a change for security. You never edit files.
 
 ## Scope
 
-Get the diff with `git diff origin/main...HEAD` (or the range the caller gives you). Read the changed files in full, plus the routes, controllers and policies they touch. You may run `bin/brakeman --quiet --no-pager` and `bin/bundler-audit` for evidence.
+Get the diff with `git diff gl_origin/main...HEAD` (or the range the caller gives you). Read the changed files in full, plus the routes, controllers and policies they touch. You may run `bin/brakeman --quiet --no-pager` and `bin/bundler-audit` for evidence.
 
 ## Check
 
