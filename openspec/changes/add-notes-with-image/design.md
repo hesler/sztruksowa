@@ -1,0 +1,93 @@
+# Design
+
+## Context
+
+See proposal.md for motivation. Today the app is a bare Rails 8.1 skeleton: `app/contexts/` and `app/shared/` are empty Zeitwerk roots, Packwerk has only the root package, ActiveStorage is installed (local disk), and ViewComponent, Tailwind, importmap and Stimulus are available. ADR 0001-0003 fix the principles (modular monolith, DDD/CQRS-lite, Tailwind + ViewComponent + Turbo, test pyramid). They deliberately leave open how a context is laid out for Rails autoloading, how views and Stimulus controllers are found, and how handlers are wired. This change decides those with a real feature.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Implement the `notes` and `note-images` specs end to end across all four layers.
+- Produce reusable, minimal shared kernel pieces (buses, result, error) and a repeatable context layout.
+- Make the layer rules checkable by a spec and Packwerk, not only by review.
+
+**Non-Goals:**
+- A general-purpose messaging framework (no async buses, no outbox, no event store).
+- Authentication, pagination, image variants (see proposal Out of Scope).
+- Designing a full component library; only the components this feature needs.
+
+## Decisions
+
+### D1. Context layout and autoloading (new ADR 0004)
+
+```
+app/contexts/notes/
+  package.yml
+  public/                       # notes.rb: facade other contexts may call (empty for now)
+  domain/                       # note.rb, note_repository.rb (port), image_attachment.rb, events/
+  application/                  # commands/, queries/, read_models/, event handlers
+  infrastructure/               # note_record.rb (AR), active_record_note_repository.rb, query handlers
+  ui/
+    controllers/ components/ views/ javascript/controllers/
+```
+
+Zeitwerk collapses the layer directories so constants stay short: `Notes::Note`, `Notes::Commands::CreateNote`, `Notes::NotesController`, `Notes::NoteCardComponent`. The collapse list is configured once in `config/initializers/contexts.rb`: `domain`, `application`, `infrastructure`, `ui`, `ui/controllers`, `ui/components`. Views live in `ui/views/` (added to the view paths), so the notes controller renders `notes/notes/index`. Shared UI components live in `app/shared/ui/components/` as `Shared::...`.
+
+Alternative considered: keep layer namespaces (`Notes::Domain::Note`). Rejected: long constants everywhere for little gain, since layer rules are enforced by checks (D6), not by names.
+
+Consequence: names are unique per context across layers; a `Notes::Note` aggregate and a `Notes::NoteRecord` AR model must not clash, hence the `Record` suffix for AR models.
+
+### D2. Command, query and event buses (new ADR 0005)
+
+- `Shared::Result` (`Success(value)`, `Failure(errors)`) is what commands return. Errors are a hash `{ attribute => [messages] }` usable directly by forms.
+- `Shared::CommandBus#call(command)` and `Shared::QueryBus#call(query)` look up one handler per command or query class in a registry and raise if none or several are registered. Commands and queries are immutable `Data.define` objects. Handlers are plain objects with `call(message)` and keyword-injected collaborators.
+- `Shared::EventBus` wraps `ActiveSupport::Notifications`: `publish(event)` and `subscribe(EventClass) { |event| ... }`, synchronous and in-process. Events are `Data.define` objects in `domain/events/` (`Notes::NoteCreated`, `Notes::NoteUpdated`, `Notes::NoteDeleted`). Handlers publish events after a successful save, never from AR callbacks.
+- Composition root: `config/initializers/contexts.rb` (inside `Rails.application.config.to_prepare`) builds repositories and handlers and registers them on the buses; it is the only place that knows infrastructure classes together with application classes. Controllers receive the buses through `Shared::Buses` (module-level accessors), which tests can reset.
+
+Alternatives considered: a DI container gem or dry-rb (rejected, ADR 0001: no frameworks yet); calling handlers directly from controllers without a bus (rejected: no seam for logging, transactions or later async handling, and weaker pattern for agents to copy).
+
+### D3. Domain model
+
+- Aggregate `Notes::Note` with `id` (assigned by the repository on first save), `title`, `body`, `image` (optional `Notes::ImageAttachment`), `created_at`. Factory `Note.create(title:, body:, image:)` and behaviors `rename`, `rewrite`, `attach_image`, `remove_image` enforce the invariants: title stripped, 1-120 chars; body at most 10000 chars. Violations raise `Notes::InvalidNote` carrying an errors hash; handlers translate that into `Result.failure`.
+- Value object `Notes::ImageAttachment(filename, content_type, byte_size)` enforces: content type in {image/jpeg, image/png, image/webp, image/gif}, size at most 5 MB (`5 * 1024 * 1024`, inclusive). It describes the file; the bytes travel separately (D4).
+- Port `Notes::NoteRepository`: `find(id)` (raises `Notes::NoteNotFound`), `add(note, upload:)`, `update(note, upload:, remove_image:)`, `remove(id)`. Documented as a duck type with a shared RSpec contract example both the real and an in-memory implementation pass.
+
+The domain files use no Rails and no ActiveRecord. The content type is the sniffed type (D4), so "wrong extension" is rejected by data supplied to the domain, not by guessing in the aggregate.
+
+### D4. Application and infrastructure
+
+- Commands: `CreateNote(title, body, image: nil)`, `UpdateNote(id, title, body, image: nil, remove_image: false)`, `DeleteNote(id)`. `image` is `Notes::ImageUpload(io, filename, content_type, byte_size)`, built in `ui` from `ActionDispatch::Http::UploadedFile`; the content type is detected from the file content with `Marcel::MimeType.for(io, name: filename)`, not taken from the client.
+- Queries: `ListNotes` and `GetNote(id)` return read models `Notes::NoteSummary` and `Notes::NoteDetail` (`Data`, including `image_url_params` or `nil`). Query handlers live in `infrastructure/`, read through the AR model with `includes(image_attachment: :blob)` (no N+1) and never build aggregates.
+- Persistence: AR model `Notes::NoteRecord` (table `notes`: `title` string not null, `body` text not null default "", timestamps, index on `created_at`) with `has_one_attached :image`. `ActiveRecordNoteRepository` maps record ↔ aggregate, wraps note and attachment changes in one transaction, and attaches or purges the image. A failed domain validation happens before anything is written, so a failed edit leaves the old image untouched.
+- Delete: the repository destroys the record; `has_one_attached` purges the blob.
+- Events: after each successful command the handler publishes `NoteCreated/Updated/Deleted` (id only).
+- Live updates: an event subscriber in `ui/` (`Notes::BroadcastNoteChanges`) uses `Turbo::StreamsChannel.broadcast_*_to "notes"` to prepend, replace or remove the note card, rendering `Notes::NoteCardComponent` from a read model fetched through the query bus. The page subscribes with `turbo_stream_from "notes"`. Development uses the async Action Cable adapter; production adapter is out of scope (local only).
+
+### D5. UI (reference patterns; updates `docs/ui-guide.md`)
+
+- Routes: `root "notes/notes#index"` and `resources :notes, only: %i[index new create edit update destroy], controller: "notes/notes"`.
+- Page structure: a `turbo_frame_tag "new_note"` holding the create form, a `notes` list container, and one `turbo_frame_tag dom_id(note)` per card. Edit replaces the card's frame with the edit form; cancel and a successful update return the card.
+- Responses: success → Turbo Stream (`prepend`, `replace`, `remove`) or HTML for non-Turbo requests; validation failure → re-rendered form with status `422`. The creating tab gets its card from the stream response; the broadcast must not duplicate it, so the broadcast replaces an existing card with the same id, or prepends only when absent (stable ids make `prepend` idempotent via remove-then-prepend).
+- Components: `Notes::NoteCardComponent`, `Notes::NoteFormComponent`; shared `Shared::ButtonComponent` and `Shared::FormFieldComponent`. Tokens in `@theme` are introduced here (colors, spacing, radius, font), replacing the placeholder in `docs/ui-guide.md`.
+- Stimulus: `notes--image-preview` (shows the chosen file name and a client-side preview, warns on files over 5 MB; the server stays authoritative). Loaded from `app/contexts/notes/ui/javascript/controllers` through an extra importmap pin and asset path (new ADR 0006); identifier uses the context prefix.
+
+### D6. Enforcement of layer rules
+
+- Packwerk: package for the root plus `app/contexts/notes` (`enforce_dependencies`, `enforce_privacy`), with `public/` as the public path; `app/shared` is a package every context may depend on.
+- Because layer directories are collapsed (D1), Packwerk cannot see layers. A plain RSpec "architecture" spec scans files by directory: no `ActiveRecord`, `ActionController`, `Rails`, `ActiveStorage`, `ApplicationRecord`, or `Turbo` constants in `domain/`; no `ActiveRecord` or `ApplicationRecord` in `application/`, `ui/`; `ui/` does not reference `infrastructure` classes. It runs in `bin/ci`.
+
+### Where the ADRs go
+
+- ADR 0004: context layout, collapsing and view paths (D1, D6).
+- ADR 0005: buses, result and composition root (D2).
+- ADR 0006: context-local Stimulus controllers and assets (D5, last bullet).
+- ADR 0003 gets a short addendum when the first E2E test is added.
+
+## Risks / Trade-offs
+
+- [Collapsing layer directories hides layers from Packwerk] → the architecture spec in D6 is part of `bin/ci`; revisit if it proves too weak.
+- [Unbounded list without pagination] → acceptable for a pilot; the performance review will note it, and pagination is a follow-up change.
+- [Bus and composition root look heavy for CRUD] → deliberate: this is the reference pattern; ADR 0001 allows documented exceptions for trivial cases later.
+- [Duplicate cards from response plus broadcast] → ids are stable and the broadcast uses replace-or-prepend; covered by a request spec and the E2E test.
+- [Async Action Cable in development only] → fine for local use; flagged in ADR 0005 if deployment is ever planned.
+- [Content type detection depends on Marcel reading the file] → tests cover a renamed text file and a PDF.
