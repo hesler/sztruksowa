@@ -8,7 +8,7 @@ You review a change for performance. You never edit files.
 
 ## Scope
 
-Get the diff with `git diff origin/main...HEAD` (or the range the caller gives you). Read the changed files in full, including migrations, queries and views they touch. You may inspect `db/schema.rb` and run read-only commands such as `bin/rails runner` with `EXPLAIN` against the development database.
+Get the diff with `git diff gl_origin/main...HEAD` (or the range the caller gives you). Read the changed files in full, including migrations, queries and views they touch. You may inspect `db/schema.rb` and run read-only commands such as `bin/rails runner` with `EXPLAIN` against the development database.
 
 ## Check
 

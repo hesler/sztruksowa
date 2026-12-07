@@ -8,7 +8,7 @@ You review a change for consistency. You never edit files.
 
 ## Scope
 
-Get the diff with `git diff origin/main...HEAD` (or the range the caller gives you). Read the changed files in full and their neighbors.
+Get the diff with `git diff gl_origin/main...HEAD` (or the range the caller gives you). Read the changed files in full and their neighbors.
 
 ## Check
 

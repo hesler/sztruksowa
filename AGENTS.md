@@ -61,10 +61,19 @@ Defined in `.claude/agents/`. `/deliver <change>` (`.claude/commands/deliver.md`
 | `implementer` | Implements OpenSpec tasks and fix lists, test-first | yes |
 | `review-consistency`, `review-security`, `review-architecture`, `review-performance` | Read-only review of the diff, run in parallel | no |
 | `e2e-writer` | Playwright tests in `e2e/` for critical paths | only `e2e/` |
-| `pr-babysitter` | Reads CI, conflicts and comments via `gh`, judges merge readiness, produces a fix list | no |
+| `pr-babysitter` | Reads CI, conflicts and comments via `glab` (`gh` for GitHub), judges merge readiness, produces a fix list | no |
 | `local-tester` | Runs the app locally and checks scenarios with `curl` and logs | no |
 
 Subagents cannot spawn subagents, so orchestration stays in the main session.
+
+## Remotes
+
+| Remote | Host | CLI | Use |
+|---|---|---|---|
+| `gl_origin` | GitLab, `hesler/sztruksowa` | `glab` | Default: push, merge requests, CI (`.gitlab-ci.yml`), base branch `gl_origin/main` |
+| `origin` | GitHub, `hesler/sztruksowa` | `gh` | Only when the user asks for GitHub: pull requests, CI (`.github/workflows/ci.yml`), base branch `origin/main` |
+
+Pass `-R hesler/sztruksowa` to `glab`, because the repository has two remotes. "PR" in these instructions means a merge request on GitLab. The two `main` branches are not synced automatically.
 
 ## Workflow
 
