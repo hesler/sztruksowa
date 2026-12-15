@@ -22,8 +22,14 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="min-h-screen bg-surface font-sans text-ink antialiased">
+    <header class="border-b border-line bg-card">
+      <div class="mx-auto max-w-page px-gutter py-3">
+        <%= link_to "Sztruksowa", root_path, class: "text-lg font-semibold text-accent" %>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-page space-y-section px-gutter py-section">
       <%= yield %>
     </main>
   </body>

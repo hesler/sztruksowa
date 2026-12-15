@@ -1,0 +1,2 @@
+# Shared kernel. Every package may depend on it; it depends on nothing in the app.
+enforce_dependencies: true

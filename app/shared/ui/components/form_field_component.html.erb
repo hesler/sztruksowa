@@ -1,0 +1,10 @@
+<div class="space-y-1">
+  <%= @form.label @attribute, @label, class: "block text-sm font-medium" %>
+  <%= control %>
+  <% if @hint %>
+    <p id="<%= hint_id %>" class="text-sm text-muted"><%= @hint %></p>
+  <% end %>
+  <% if @errors.any? %>
+    <p id="<%= error_id %>" class="text-sm text-danger"><%= @errors.map { |message| "#{@label} #{message}" }.to_sentence %></p>
+  <% end %>
+</div>
