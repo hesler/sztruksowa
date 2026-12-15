@@ -34,7 +34,7 @@ A task is done only when `bin/ci` passes.
 - Layers inside a context: `domain/` (rules, no ActiveRecord), `application/commands|queries/`, `infrastructure/` (AR models, repositories), `ui/` (controllers, ERB views, components).
 - Dependencies: `ui` → `application` → `domain`; `infrastructure` implements ports defined in `domain`/`application`. `domain` knows nothing about Rails or AR.
 - A command changes state and returns only a result; a query reads and has no side effects.
-- Contexts talk to each other through their public API (`app/contexts/<context>/public/`) or domain events, never through another context's AR models. Packwerk enforces this.
+- Contexts talk to each other through their public API (`app/contexts/<context>/public/`) or domain events, never through another context's AR models. Packwerk enforces the declared dependencies between packages; `spec/architecture/layers_spec.rb` enforces the `public/` API and the layer rules.
 - Controllers are thin: parse params, call a command or query, choose the response (Turbo Stream or HTML).
 - Architectural decisions live in `docs/adr/`. To change a rule, write a new ADR.
 
