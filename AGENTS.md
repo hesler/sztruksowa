@@ -78,7 +78,7 @@ Pass `-R hesler/sztruksowa` to `glab`, because the repository has two remotes. "
 ## Workflow
 
 - System behavior is described by OpenSpec (`openspec/`). Do not implement a feature without a change/spec; the spec is the source of truth and `tasks.md` is the list of steps.
-- Work on a branch, never directly on `main`. Small, focused PRs.
+- Work on a branch, never directly on `main`. Small, focused PRs: a change is delivered as subtasks (the `## N.` groups of `tasks.md`), one merge request per subtask, merged one after another from a fresh `main`. Aim for about 400 changed lines or fewer per subtask, not counting specs, generated files and lockfiles.
 - Merge only after green CI and only on an explicit instruction from the user.
 - Never commit secrets (`config/master.key`, `.env`).
 

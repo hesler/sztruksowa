@@ -25,7 +25,7 @@ Behavior is described with [OpenSpec](openspec/) before any code is written. The
 4. **Review:** read-only agents check consistency, security, architecture and performance.
 5. **Merge request:** opened on GitLab (GitHub on request) and merged only after green CI and an explicit decision by the author.
 
-The `/deliver <change>` command in Claude Code orchestrates steps 2-5 for an already proposed change. See [the command](.claude/commands/deliver.md) and the [agent definitions](.claude/agents/).
+The `/deliver <change> [subtask]` command in Claude Code orchestrates steps 2-5 for one subtask (a `## N.` group of `tasks.md`) of an already proposed change; each subtask is its own merge request, merged before the next one starts. See [the command](.claude/commands/deliver.md) and the [agent definitions](.claude/agents/).
 
 ### Architecture
 

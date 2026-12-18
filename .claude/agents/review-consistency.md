@@ -18,6 +18,7 @@ Get the diff with `git diff gl_origin/main...HEAD` (or the range the caller give
 - Tests describe behavior, are minimal, and fail for the right reason. Specs live where `docs/testing.md` says.
 - Dead code, leftover debugging, unused files, duplicated logic that already exists elsewhere.
 - Everything in the repo is in English.
+- The diff is one subtask of the change and stays roughly within 400 changed lines outside specs, generated files and lockfiles. Report a clearly larger diff as a `minor` finding that suggests where to split it, and do not block on it.
 
 Stay in your lane: leave security, architecture-boundary and performance findings to the other reviewers unless they are obvious.
 
