@@ -1,0 +1,46 @@
+# Local development stack. The credentials below are local-only values, not secrets.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sztruksowa
+      POSTGRES_PASSWORD: sztruksowa
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sztruksowa"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build: .
+    image: sztruksowa-dev
+    command: bin/rails server -b 0.0.0.0 -p 3000
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://sztruksowa:sztruksowa@db:5432
+      PORT: "3000"
+    volumes:
+      - .:/app
+      - storage_data:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  css:
+    image: sztruksowa-dev
+    command: bin/rails tailwindcss:watch
+    # Tailwind v4 exits when stdin closes, so keep it open.
+    stdin_open: true
+    environment:
+      DATABASE_URL: postgres://sztruksowa:sztruksowa@db:5432
+    volumes:
+      - .:/app
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
+  storage_data:
