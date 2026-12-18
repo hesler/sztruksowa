@@ -1,0 +1,17 @@
+<% card = capture do %>
+  <article id="<%= self.class.card_id(@note.id) %>" class="space-y-3 rounded-card border border-line bg-card p-card">
+    <h2 class="text-lg font-semibold wrap-anywhere"><%= @note.title %></h2>
+    <% if @note.body.present? %>
+      <p class="whitespace-pre-line wrap-anywhere"><%= @note.body %></p>
+    <% end %>
+    <% if @note.image_url_params %>
+      <%= image_tag rails_service_blob_path(@note.image_url_params),
+        alt: "Image of #{@note.title}", loading: "lazy", class: "max-h-80 rounded-control" %>
+    <% end %>
+    <div class="flex gap-2">
+      <%= render(Shared::ButtonComponent.new(href: edit_note_path(@note.id), variant: :secondary)) { "Edit" } %>
+      <%= render(Shared::ButtonComponent.new(href: note_path(@note.id), method: :delete, variant: :danger)) { "Delete" } %>
+    </div>
+  </article>
+<% end %>
+<%= @frame ? turbo_frame_tag(self.class.frame_id(@note.id), class: "block") { card } : card %>

@@ -1,0 +1,40 @@
+<%= turbo_frame_tag frame_id, class: "block" do %>
+  <%= form_with(**form_options) do |form| %>
+    <%= render Shared::FormFieldComponent.new(
+      form: form, attribute: :title, label: "Title", errors: errors_for(:title), value: @title
+    ) %>
+    <%= render Shared::FormFieldComponent.new(
+      form: form, attribute: :body, label: "Body", as: :text_area, errors: errors_for(:body), value: @body, rows: 4
+    ) %>
+    <div data-controller="notes--image-preview"
+        data-notes--image-preview-max-bytes-value="<%= Notes::ImageAttachment::MAX_BYTE_SIZE %>"
+        class="space-y-2">
+      <%= render Shared::FormFieldComponent.new(
+        form: form, attribute: :image, label: "Image", as: :file_field, errors: errors_for(:image),
+        hint: "#{Notes::ImageAttachment::TYPES_LABEL}, up to #{Notes::ImageAttachment::MAX_SIZE_LABEL}.", accept: Notes::ImageAttachment::CONTENT_TYPES.join(","),
+        data: { "notes--image-preview-target": "input", action: "notes--image-preview#show" }
+      ) %>
+      <div data-notes--image-preview-target="preview" class="space-y-1" hidden>
+        <img data-notes--image-preview-target="image" alt="Preview of the chosen image" class="max-h-40 rounded-control">
+        <p data-notes--image-preview-target="filename" class="text-sm text-muted wrap-anywhere"></p>
+      </div>
+      <p data-notes--image-preview-target="warning" role="alert" class="text-sm text-danger" hidden>
+        This file is larger than <%= Notes::ImageAttachment::MAX_SIZE_LABEL %> and will be rejected.
+      </p>
+    </div>
+
+    <% if @image_url_params %>
+      <div class="flex items-center gap-2">
+        <%= form.check_box :remove_image, { checked: @remove_image, class: "accent-accent" }, "1", "0" %>
+        <%= form.label :remove_image, "Remove the current image", class: "text-sm" %>
+      </div>
+    <% end %>
+
+    <div class="flex gap-2">
+      <%= render(Shared::ButtonComponent.new(type: :submit)) { editing? ? "Save" : "Add note" } %>
+      <% if editing? %>
+        <%= render(Shared::ButtonComponent.new(href: note_path(@note_id), variant: :secondary)) { "Cancel" } %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

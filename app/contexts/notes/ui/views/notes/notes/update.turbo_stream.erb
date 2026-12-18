@@ -1,0 +1,3 @@
+<%= turbo_stream.replace Notes::NoteCardComponent.frame_id(@note.id) do %>
+  <%= render Notes::NoteCardComponent.new(note: @note) %>
+<% end %>

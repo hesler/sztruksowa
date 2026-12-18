@@ -36,6 +36,12 @@ module Sztruksowa
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
 
+    # JavaScript that lives inside a context (docs/adr/0006). Set here because
+    # importmap reads its cache sweepers before config/initializers run.
+    context_javascript = Pathname(__dir__).parent.glob("app/contexts/*/ui/javascript").sort
+    config.assets.paths.concat(context_javascript.map(&:to_s))
+    config.importmap.cache_sweepers.concat(context_javascript)
+
     # Don't generate system test files.
     config.generators.system_tests = nil
   end
