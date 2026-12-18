@@ -21,7 +21,11 @@ rules:
     - Reference an existing ADR when a decision follows one, and propose a new ADR when it breaks or extends one
   tasks:
     - Order tasks so each one can be delivered test-first and leaves bin/ci green
-    - Keep tasks small enough for a single focused PR slice
+    - Group tasks into subtasks, each under its own `## N. <name>` heading; one subtask is one merge request
+    - A subtask is testable on its own, leaves bin/ci green and depends only on earlier subtasks. It need not be visible to a user (a domain or persistence subtask is fine), but it must not leave dead code behind
+    - Order subtasks from the inside out (foundations, domain, application and persistence, UI), and put E2E coverage and the closing checks in the last subtask
+    - Aim for about 400 changed lines or fewer per subtask, not counting specs, generated files and lockfiles; split a larger subtask instead of stretching it
+    - Keep tasks small enough to deliver one at a time within a subtask
     - Include an explicit task for E2E coverage only when a critical user path changes
 
 operations:
