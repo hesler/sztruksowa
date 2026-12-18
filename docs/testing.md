@@ -24,7 +24,7 @@ The `spec/` structure mirrors `app/`.
 
 ## E2E (Playwright)
 
-- Lives in `e2e/` (its own `package.json`; Node 22 via `nvm use`). Not part of `bin/ci` yet.
+- Lives in `e2e/` (its own `package.json`; Node 22 via `nvm use`). Not part of `bin/ci`; GitLab CI runs it as its own `e2e` job (`.gitlab-ci.yml`), which keeps the Playwright report and traces as artifacts for a week. GitHub Actions does not run it yet.
 - First-time setup: `cd e2e && npm install && npm run install:browsers` (downloads Chromium).
 - Run: `cd e2e && npm test`. Playwright prepares the E2E database and starts the Rails test server on port 3101 itself (see `e2e/playwright.config.ts`). PostgreSQL must be running.
 - Set up data with `bin/rails runner` or an endpoint available only in `test`, not through the UI. The `bin/rails runner` process cannot broadcast to the server's browsers, so seed before opening the page; a live-update test makes its change in a browser.
