@@ -29,3 +29,52 @@ ci:
   script:
     # Single source of truth: the same steps run locally via bin/ci (see config/ci.rb)
     - bin/ci
+
+e2e:
+  # Playwright tests of the critical user paths (see docs/testing.md). Not part of
+  # bin/ci, so it runs as its own job next to `ci`.
+  # Keep the Ruby version equal to .ruby-version and the Node major equal to .nvmrc.
+  image: ruby:3.4.13
+  services:
+    - postgres:17
+  variables:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    # Leave the database name out: E2E_SERVER=1 selects sztruksowa_e2e (config/database.yml).
+    DATABASE_URL: postgres://postgres:postgres@postgres:5432
+    RAILS_ENV: test
+    E2E_SERVER: "1"
+    BUNDLE_PATH: vendor/bundle
+    LANG: C.UTF-8
+    # Caches must live inside the project directory.
+    PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.cache/ms-playwright
+    npm_config_cache: $CI_PROJECT_DIR/.cache/npm
+  cache:
+    - key:
+        files:
+          - Gemfile.lock
+      paths:
+        - vendor/bundle
+    - key:
+        files:
+          - e2e/package-lock.json
+      paths:
+        - .cache/npm
+        - .cache/ms-playwright
+  before_script:
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    - apt-get install -y --no-install-recommends nodejs
+    - bundle install
+    - cd e2e
+    - npm ci
+    # --with-deps also installs the system libraries Chromium needs.
+    - npx playwright install --with-deps chromium
+  script:
+    # Playwright prepares the E2E database and starts the Rails server itself.
+    - npm test
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - e2e/playwright-report/
+      - e2e/test-results/
