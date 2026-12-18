@@ -36,3 +36,4 @@
 - Files created in the container by root could be owned by root on Linux hosts; the image runs as a non-root user with uid 1000 to limit this, and the docs mention `docker compose run --user`.
 - `storage_data` hides the host's `storage/` directory in the container, so existing host uploads do not appear in Docker; Docker keeps its own data.
 - Port 3000 may be taken (for example by `bin/dev`); the docs show `PORT=3001 docker compose up`, with the host port taken from that variable.
+- The `.:/app` bind mount exposes `config/master.key` and `.env*` inside the container at runtime; `.dockerignore` only protects the image build. The stack runs in development and does not need them, and the port is published on `127.0.0.1` only.

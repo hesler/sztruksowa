@@ -18,7 +18,7 @@ services:
     image: sztruksowa-dev
     command: bin/rails server -b 0.0.0.0 -p 3000
     ports:
-      - "${PORT:-3000}:3000"
+      - "127.0.0.1:${PORT:-3000}:3000"
     environment:
       DATABASE_URL: postgres://sztruksowa:sztruksowa@db:5432
       PORT: "3000"
@@ -34,8 +34,6 @@ services:
     command: bin/rails tailwindcss:watch
     # Tailwind v4 exits when stdin closes, so keep it open.
     stdin_open: true
-    environment:
-      DATABASE_URL: postgres://sztruksowa:sztruksowa@db:5432
     volumes:
       - .:/app
     depends_on:
