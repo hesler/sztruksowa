@@ -15,7 +15,7 @@ Goal: `docker compose up` shows the notes page at `http://localhost:3000`, and n
 
 Goal: the checks run inside the container and a developer can learn the setup from the docs. Estimated size: about 120 lines.
 
-- [ ] 2.1 Verify and document `docker compose run --rm -e RAILS_ENV=test web bin/ci` and `bin/rspec`; adjust the entrypoint or compose if the test database is not prepared
-- [ ] 2.2 Add `docs/docker.md` (start, stop, logs, rebuild, reset, change port, checks, persistence, troubleshooting)
-- [ ] 2.3 Add a "Run with Docker" section to `README.md` and a line to the `AGENTS.md` commands table; add a changelog entry in `README.md`
-- [ ] 2.4 Final check: `bin/ci` passes on the host and the Docker check passes in the container
+- [x] 2.1 Verify and document `docker compose run --rm -e RAILS_ENV=test web bin/ci` and `bin/rspec`; adjust the entrypoint or compose if the test database is not prepared
+- [x] 2.2 Add `docs/docker.md` (start, stop, logs, rebuild, reset, change port, checks, persistence, troubleshooting)
+- [x] 2.3 Add a "Run with Docker" section to `README.md` and a line to the `AGENTS.md` commands table; add a changelog entry in `README.md`
+- [x] 2.4 Final check: `bin/ci` passes on the host and the Docker check passes in the container

@@ -69,6 +69,16 @@ bin/dev
 
 The app listens on <http://localhost:3000>. The home page is the list of notes; `/up` is the health check.
 
+### Run with Docker
+
+Docker alone is enough (no Ruby, Node or PostgreSQL on the host):
+
+```bash
+docker compose up
+```
+
+The app listens on <http://localhost:3000>. Details, checks in the container and troubleshooting: [docs/docker.md](docs/docker.md).
+
 ### Checks and tests
 
 | What | Command |
@@ -104,6 +114,7 @@ Run them (PostgreSQL must be running; the run prepares its own `sztruksowa_e2e` 
 | [Decision records](docs/adr/) | Why the rules are what they are |
 | [UI guide](docs/ui-guide.md) | Design tokens and component rules |
 | [Testing](docs/testing.md) | Test types and conventions |
+| [Docker](docs/docker.md) | Running the app and the checks in containers |
 
 ## Changelog
 
@@ -111,6 +122,7 @@ Notable changes, newest first. Add an entry in the pull request that makes the c
 
 ### Unreleased
 
+- Docker: `docker compose up` runs the app, PostgreSQL 17 and the Tailwind watcher at <http://localhost:3000>, with notes and images kept in named volumes; `bin/ci` runs in the container. See [docs/docker.md](docs/docker.md).
 - Notes: create, edit and delete short notes with an optional image (JPEG, PNG, WebP or GIF, up to 5 MB), listed on the home page and updated live in open tabs. Active Storage direct uploads are turned off.
 - End-to-end tests for notes (Playwright), run against their own database, `sztruksowa_e2e`. The run stops if `DATABASE_URL` points it at another database.
 - Context foundations: autoloading and view paths for `app/contexts/`, command, query and event buses, per-context registration, and an architecture spec for the layer rules.
