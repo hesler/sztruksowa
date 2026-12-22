@@ -25,6 +25,7 @@ Ruby 3.4 / Rails 8.1, PostgreSQL, Hotwire (Turbo + Stimulus), importmap, Propsha
 | Style | `bin/rubocop -a` |
 | Context boundaries | `bin/packwerk check` |
 | Security | `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit` |
+| Docker (app and checks) | `docker compose up`; details in `docs/docker.md` |
 
 A task is done only when `bin/ci` passes.
 
